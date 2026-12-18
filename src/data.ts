@@ -96,4 +96,7 @@ export const journey: Shot[] = [
 ];
 
 // Comment board: paste your Supabase project URL and anon (public) key, and run supabase/comments.sql once.
-export const supabase = { url: '', anonKey: '' };
+export const supabase = {
+  url: 'https://rogapzpkbnodnhwgersc.supabase.co',
+  anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJvZ2FwenBrYm5vZG5od2dlcnNjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI4MzQ2MjUsImV4cCI6MjEwODQxMDYyNX0.FSb8PilCxdOuqRwAn1sh0cMQgagCJg5xvfXgsRRA1BM',
+};

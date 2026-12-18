@@ -362,3 +362,61 @@ section.journey{padding:48px 0}
 .clip::after{top:.15cqw;width:.4cqw;height:.18cqw;margin-left:-.2cqw}
 .tap{font-size:.85cqw;padding:.25cqw .9cqw;margin-top:.4cqw}
 .lan path{stroke-width:5}
+
+/* v9: mobile polish */
+html{-webkit-text-size-adjust:100%}
+body{overflow-x:clip}
+.hero .wrap>*{min-width:0}
+.tap{white-space:nowrap}
+
+@media(max-width:820px){
+ body{font-size:16px}
+ .icon{width:44px;height:44px}
+ nav{max-height:calc(100dvh - 64px);overflow-y:auto}
+ .hero{padding:32px 0 48px}
+ .hero p{font-size:1.05rem}
+ .btns .btn{flex:1 1 auto;text-align:center}
+ .stage{max-width:520px}
+ .orbchip{width:10cqw;height:10cqw}
+ .sp{width:1.6cqw;height:1.6cqw}
+ .lan path{stroke-width:7}
+
+ /* ID badge: bigger, simpler, easy to tap on a phone */
+ .badge{width:17cqw;padding:0 0 1cqw;border-radius:1.6cqw}
+ .s-head{padding:1.2cqw;gap:0}
+ .s-head>span{display:none}
+ .s-head i{width:4.5cqw;height:4.5cqw;font-size:2.4cqw}
+ .s-name,.s-prog,.s-year{display:none}
+ .s-photo{width:11cqw;height:13cqw;margin:1.4cqw auto 1cqw;border-width:.4cqw;border-radius:.8cqw}
+ .s-bar{height:2cqw;margin:0 1.6cqw}
+ .clip{top:-1.8cqw;width:3.4cqw;height:2.8cqw;margin-left:-1.7cqw;border-width:.3cqw;border-radius:1cqw 1cqw .5cqw .5cqw}
+ .clip::after{top:.6cqw;width:1.4cqw;height:.7cqw;margin-left:-.7cqw}
+ .tap{font-size:.72rem;padding:3px 12px;margin-top:8px}
+
+ .tabs{display:flex;width:100%;border-radius:18px}
+ .tab{flex:1 1 auto;text-align:center;padding:11px 12px}
+ .logos{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:12px}
+ .logo-card{padding:16px 8px}
+ .facts{padding:4px 16px}
+ .card .body{padding:18px}
+ .cform,form{padding:18px}
+ .clist{max-height:380px}
+ .item{flex-wrap:wrap}
+ .copy,.pill{min-height:36px}
+ footer .wrap{flex-direction:column}
+
+ .lightbox{padding:16px}
+ .lightbox.big{padding:56px 12px 12px}
+ .close{top:10px;right:10px}
+ .idflip{width:auto;max-width:92vw;height:min(540px,calc(100dvh - 140px))}
+}
+
+@media(max-width:480px){
+ .wrap{padding:0 16px}
+ section{padding:48px 0}
+ .hero h1{font-size:clamp(1.9rem,9vw,2.4rem)}
+ .frame{height:220px}
+ .card.wide .frame{height:240px}
+ .jgrid,.jgrid.p{gap:10px}
+ .certs{grid-template-columns:repeat(2,1fr);gap:12px}
+}
