@@ -1,0 +1,1862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdlaWatt — Complete Prototype (Logo, Animations, 60Ah Parallel &amp; Exports)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    .phone-scroll::-webkit-scrollbar { width: 4px; }
+    .phone-scroll::-webkit-scrollbar-track { background: transparent; }
+    .phone-scroll::-webkit-scrollbar-thumb { background: rgba(11, 122, 75, 0.25); border-radius: 9999px; }
+
+    @keyframes blinkOnline {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.25; transform: scale(0.82); }
+    }
+    .blink-dot { animation: blinkOnline 1.1s ease-in-out infinite; }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.06); opacity: 0.82; }
+    }
+    .pulse-soft { animation: pulseSoft 1.5s ease-in-out infinite; }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .spin-slow { animation: spinSlow 14s linear infinite; transform-origin: center; }
+
+    @keyframes batLevelPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.45; }
+    }
+    .bat-pulse { animation: batLevelPulse 1.4s ease-in-out infinite; }
+
+    @keyframes boltZap {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 0px rgba(234,88,12,0)); }
+      50% { transform: scale(1.12); filter: drop-shadow(0 0 4px rgba(234,88,12,0.55)); }
+    }
+    .bolt-anim { animation: boltZap 1.2s ease-in-out infinite; transform-origin: center; }
+
+    @keyframes flowDash {
+      to { stroke-dashoffset: -24; }
+    }
+    .flow-line {
+      stroke-dasharray: 6 6;
+      animation: flowDash 0.9s linear infinite;
+    }
+
+    @keyframes modalSlideUp {
+      from { transform: translateY(24px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-enter { animation: modalSlideUp 0.28s cubic-bezier(0.16, 1, 0.3, 1); }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-3 md:p-6">
+  <div class="max-w-6xl mx-auto space-y-4">
+
+    <!-- TOP QUICK ACTION BAR -->
+    <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2.5 h-2.5 rounded-full bg-[var(--success)]"></span>
+        <div>
+          <div class="text-sm font-bold leading-tight">AdlaWatt Interactive Prototype</div>
+          <div class="text-xs text-[var(--muted-foreground)]">Header Logo + Blinking Online, Animated Icons, 60Ah Parallel Battery (30–40% Warn / 20% Cutoff) &amp; Overall CSV/PDF</div>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="demoBtn" onclick="runAnimatedDemo()"
+          class="px-3 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold hover:opacity-90 transition flex items-center gap-1.5">
+          <span>▶</span>
+          <span id="demoBtnLabel">Plug-In Demo</span>
+        </button>
+        <button onclick="runOfflineToOnlineSim()"
+          class="px-3 py-2 rounded-xl border border-[var(--primary)] text-[var(--primary)] bg-[var(--background)] text-xs font-bold hover:opacity-90 transition">
+          📡 Offline → Online Sim
+        </button>
+        <button onclick="simulateForcedOverload(450, 'Rice Cooker')"
+          class="px-3 py-2 rounded-xl bg-red-600 text-white text-xs font-bold hover:opacity-90 transition">
+          🚨 Test Forced Overload
+        </button>
+        <button onclick="resetDemo()"
+          class="px-3 py-2 rounded-xl border border-[var(--border)] text-xs text-[var(--muted-foreground)] hover:text-[var(--foreground)] transition">
+          Reset
+        </button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- PHONE SCREEN -->
+      <main class="lg:col-span-7 lg:order-2 flex justify-center">
+        <div class="w-full max-w-[400px] rounded-[38px] p-2.5 shadow-2xl border-4 border-[#1f2937] bg-[#111827] relative">
+          <div class="rounded-[30px] overflow-hidden flex flex-col h-[770px] relative" style="background:#F4EEDB; color:#1B241E; font-family: system-ui, -apple-system, sans-serif;">
+
+            <!-- Status Bar -->
+            <div class="px-5 pt-2 pb-1 flex items-center justify-between text-[11px] font-medium" style="background:#F4EEDB; color:#333;">
+              <span>1:56 PM</span>
+              <div class="w-20 h-4 rounded-full bg-[#111827] mx-auto"></div>
+              <div class="flex items-center gap-1.5">
+                <span>5G</span>
+                <span class="px-1 rounded text-[10px] font-bold text-white" style="background:#0B7A4B;">91</span>
+              </div>
+            </div>
+
+            <!-- APP HEADER: Crisp Logo placed BEFORE / BESIDE Blinking Online Pill -->
+            <header class="px-3.5 py-2 flex items-center justify-between text-white shrink-0" style="background:#0B7A4B; border-bottom: 3px solid #E5B80B;">
+              <div class="flex items-center gap-2">
+                <div class="px-2 py-0.5 rounded-xl flex items-center justify-center shadow-sm" style="background:#FFFFFF;">
+                  <img id="headerLogoImg" alt="AdlaWatt" class="h-7 w-auto object-contain" />
+                </div>
+                <div id="appStatusPill" class="px-2.5 py-1 rounded-full text-[11px] font-bold flex items-center gap-1.5" style="background:#FAF8F0; color:#1B241E;"></div>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-medium">ransy</span>
+                <div class="w-7 h-7 rounded-full border-2 border-white flex items-center justify-center text-xs font-bold">R</div>
+                <button onclick="switchTab('dashboard', true)" class="relative p-1" title="Activity">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                  </svg>
+                  <span id="notifBadge" class="hidden absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full text-[10px] font-bold flex items-center justify-center text-white" style="background:#DC2626;">1</span>
+                </button>
+              </div>
+            </header>
+
+            <!-- Live Demo Narration Banner -->
+            <div id="demoBanner" class="hidden px-3.5 py-2 text-xs font-semibold flex items-center justify-between gap-2 shrink-0" style="background:#1B241E; color:#FAF8F0;">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2 h-2 rounded-full shrink-0 pulse-soft" style="background:#E5B80B;"></span>
+                <span id="demoBannerText" class="truncate">Running demo...</span>
+              </div>
+              <button onclick="stopDemo()" class="text-[11px] underline shrink-0 opacity-80">Stop</button>
+            </div>
+
+            <!-- FORCED OVERLOAD ALERT BANNER -->
+            <div id="overloadBanner" class="hidden px-3.5 py-2.5 shrink-0 cursor-pointer" style="background:#DC2626; color:#fff;" onclick="openOverloadModal()">
+              <div class="flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-xs font-extrabold pulse-soft" id="overloadBannerTitle">🚨 UNSAFE LOAD PLUGGED IN!</div>
+                  <div class="text-[11px] opacity-95 truncate" id="overloadBannerSub">Tap for unplug instructions</div>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-extrabold shrink-0" style="background:#fff; color:#DC2626;">Action</span>
+              </div>
+            </div>
+
+            <!-- Mandatory Pending Queue Banner (10s Auto-Reopen Countdown) -->
+            <div id="pendingQueueBanner" class="hidden px-3.5 py-2 flex items-center justify-between gap-2 shrink-0 cursor-pointer" style="background:#FEF3C7; border-bottom:2px solid #D97706; color:#92400E;" onclick="openNextPendingModal()">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full shrink-0 pulse-soft" style="background:#DC2626;"></span>
+                <div class="text-xs leading-tight truncate">
+                  <span class="font-bold" id="pendingBannerTitle">1 Mandatory Entry Pending</span>
+                  <span class="block text-[11px] opacity-95 font-semibold" id="pendingBannerSub">Re-opening in 10s...</span>
+                </div>
+              </div>
+              <button class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-white shrink-0" style="background:#D97706;">Open Now</button>
+            </div>
+
+            <!-- Scrollable Content -->
+            <div id="phoneContent" class="flex-1 overflow-y-auto phone-scroll p-3.5 space-y-3"></div>
+
+            <!-- Bottom Navigation -->
+            <nav class="grid grid-cols-4 text-white shrink-0 py-1.5" style="background:#0B7A4B; border-top: 3px solid #E5B80B;">
+              <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-[11px]">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+                <span>Dashboard</span>
+              </button>
+              <button onclick="switchTab('electronics')" data-tab="electronics" class="nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-[11px] relative">
+                <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24"><path d="M3 3h8v8H3V3zm10 0h8v8h-8V3zM3 13h8v8H3v-8zm10 0h8v8h-8v-8z"/></svg>
+                <span>Electronics</span>
+                <span id="navElectronicsCount" class="hidden absolute top-0.5 right-4 px-1.5 rounded-full text-[10px] font-bold" style="background:#E5B80B; color:#1B241E;">0</span>
+              </button>
+              <button onclick="switchTab('analytics')" data-tab="analytics" class="nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-[11px]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8"/></svg>
+                <span>Analytics</span>
+              </button>
+              <button onclick="switchTab('menu')" data-tab="menu" class="nav-btn flex flex-col items-center justify-center py-1 gap-0.5 text-[11px]">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+                <span>Menu</span>
+              </button>
+            </nav>
+
+            <!-- MANDATORY PLUG-IN MODAL -->
+            <div id="plugModal" class="hidden absolute inset-0 z-30 flex items-end sm:items-center justify-center p-3" style="background:rgba(15, 23, 42, 0.72); backdrop-filter: blur(2px);">
+              <div class="modal-enter w-full rounded-2xl overflow-hidden shadow-2xl border-2 flex flex-col max-h-[92%]" style="background:#FAF8F0; border-color:#0B7A4B; color:#1B241E;">
+                <div class="px-4 py-3 text-white flex items-center justify-between" style="background:#0B7A4B;">
+                  <div>
+                    <div class="flex items-center gap-2">
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase" style="background:#E5B80B; color:#1B241E;">Mandatory • Cannot Skip</span>
+                      <span id="modalQueueLabel" class="text-[11px] opacity-90">Required</span>
+                    </div>
+                    <h2 class="text-sm font-extrabold mt-1">Plug-In Load Detected (&gt; 8W)</h2>
+                  </div>
+                  <div id="modalDeltaBadge" class="px-2.5 py-1 rounded-xl text-xs font-extrabold tabular-nums" style="background:#DC2626; color:#fff;">+45 W</div>
+                </div>
+
+                <form id="plugForm" onsubmit="submitPlugForm(event)" class="p-4 space-y-3 overflow-y-auto phone-scroll text-xs">
+                  <div class="rounded-xl p-2.5 flex items-center justify-between gap-2" style="background:#EFE9D2; border:1px solid #D5CCA8;">
+                    <div>
+                      <div class="text-[11px] font-semibold" style="color:#525D55;">Active Load Above 8W Inverter Baseline</div>
+                      <div id="modalJumpDetail" class="font-extrabold text-xs tabular-nums">8 W → 53 W (+45 W)</div>
+                    </div>
+                    <div id="modalAdvicePreview" class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0"></div>
+                  </div>
+
+                  <div id="modalLimitAlert" class="hidden rounded-xl p-2.5 border text-[11px] font-bold" style="background:#FEE2E2; border-color:#DC2626; color:#991B1B;"></div>
+
+                  <div>
+                    <label class="block font-bold mb-1">Appliance Name <span class="text-red-600">*</span></label>
+                    <input id="formName" type="text" required placeholder="e.g., Stand Fan, Laptop, TV"
+                      class="w-full px-3 py-2 rounded-xl border bg-white text-xs font-medium outline-none" style="border-color:#0B7A4B;" />
+                    <div class="flex flex-wrap gap-1.5 mt-1.5">
+                      <button type="button" onclick="quickFillName('Stand Fan')" class="px-2.5 py-0.5 rounded-full text-[11px] border bg-white" style="border-color:#0B7A4B; color:#0B7A4B;">🌀 Stand Fan</button>
+                      <button type="button" onclick="quickFillName('Laptop Charger')" class="px-2.5 py-0.5 rounded-full text-[11px] border bg-white" style="border-color:#0B7A4B; color:#0B7A4B;">💻 Laptop</button>
+                      <button type="button" onclick="quickFillName('LED Work Lamp')" class="px-2.5 py-0.5 rounded-full text-[11px] border bg-white" style="border-color:#0B7A4B; color:#0B7A4B;">💡 Lamp</button>
+                      <button type="button" onclick="quickFillName('LED Smart TV')" class="px-2.5 py-0.5 rounded-full text-[11px] border bg-white" style="border-color:#0B7A4B; color:#0B7A4B;">📺 TV</button>
+                    </div>
+                  </div>
+
+                  <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <label class="block font-bold mb-1">Exact Watts (W) <span class="text-red-600">*</span></label>
+                      <input id="formWatts" type="number" min="1" max="2500" required oninput="updateModalAdvicePreview()"
+                        class="w-full px-3 py-2 rounded-xl border bg-white text-xs font-bold tabular-nums outline-none" style="border-color:#0B7A4B;" />
+                      <div class="text-[10px] mt-0.5" style="color:#5E6B62;">Detected: +<span id="formDetectedHint">45</span> W</div>
+                    </div>
+                    <div>
+                      <label class="block font-bold mb-1">Room / Area</label>
+                      <select id="formArea" class="w-full px-2.5 py-2 rounded-xl border bg-white text-xs font-medium outline-none" style="border-color:#0B7A4B;">
+                        <option value="Living Room">Living Room</option>
+                        <option value="Bedroom">Bedroom</option>
+                        <option value="Kitchen">Kitchen</option>
+                        <option value="Study / Office">Study / Office</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  <div>
+                    <label class="block font-bold mb-1">Appliance Image</label>
+                    <div class="flex items-center gap-2.5">
+                      <div id="formImagePreview" class="w-14 h-14 rounded-xl border-2 border-dashed flex items-center justify-center shrink-0 overflow-hidden bg-white" style="border-color:#0B7A4B;">
+                        <span class="text-[10px] text-center px-1" style="color:#6B7280;">No photo</span>
+                      </div>
+                      <div class="flex-1 space-y-1.5">
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold text-white cursor-pointer" style="background:#0B7A4B;">
+                          📷 Upload Photo
+                          <input id="formImageInput" type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+                        </label>
+                        <div class="flex items-center gap-1 flex-wrap">
+                          <span class="text-[10px]" style="color:#5E6B62;">Quick icon:</span>
+                          <button type="button" onclick="pickSampleIcon('fan')" class="px-1.5 py-0.5 rounded border text-[10px] bg-white" style="border-color:#CBD5E1;">Fan</button>
+                          <button type="button" onclick="pickSampleIcon('laptop')" class="px-1.5 py-0.5 rounded border text-[10px] bg-white" style="border-color:#CBD5E1;">Laptop</button>
+                          <button type="button" onclick="pickSampleIcon('light')" class="px-1.5 py-0.5 rounded border text-[10px] bg-white" style="border-color:#CBD5E1;">Lamp</button>
+                          <button type="button" onclick="pickSampleIcon('cooker')" class="px-1.5 py-0.5 rounded border text-[10px] bg-white" style="border-color:#CBD5E1;">Cooker</button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="formError" class="hidden text-[11px] font-semibold text-red-600"></div>
+
+                  <div class="pt-1 space-y-2">
+                    <button id="modalSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl text-white font-bold text-xs shadow hover:opacity-95 transition" style="background:#0B7A4B;">
+                      Save &amp; Track Appliance
+                    </button>
+                    <button type="button" onclick="minimizePendingModal()" class="w-full py-2 rounded-xl border text-[11px] font-semibold" style="border-color:#D97706; color:#92400E; background:#FEF3C7;">
+                      Minimize (Auto-returns in 10s)
+                    </button>
+                  </div>
+                </form>
+              </div>
+            </div>
+
+            <!-- UNPLUGGED POPUP MESSAGE MODAL -->
+            <div id="unplugPopupModal" class="hidden absolute inset-0 z-30 flex items-center justify-center p-4" style="background:rgba(15, 23, 42, 0.55); backdrop-filter: blur(2px);">
+              <div class="modal-enter w-full rounded-2xl overflow-hidden shadow-2xl border-2 bg-white text-[#1B241E]" style="border-color:#0B7A4B;">
+                <div class="px-4 py-3 text-white flex items-center justify-between" style="background:#0B7A4B;">
+                  <span class="text-xs font-extrabold uppercase tracking-wide">🔌 Appliance Unplugged</span>
+                  <button onclick="closeUnplugPopup()" class="text-xs font-bold opacity-85">✕</button>
+                </div>
+                <div class="p-4 space-y-3 text-center text-xs">
+                  <div class="w-12 h-12 rounded-full mx-auto flex items-center justify-center text-2xl" style="background:#E6F4EA;">🔌</div>
+                  <div id="unplugPopupTitle" class="text-sm font-extrabold">An appliance has been unplugged!</div>
+                  <p id="unplugPopupDesc" class="text-xs" style="color:#525D55;"></p>
+                  <button onclick="closeUnplugPopup()" class="w-full py-2.5 rounded-xl text-white font-bold text-xs" style="background:#0B7A4B;">OK, Got It</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- FORCED OVERLOAD MODAL -->
+            <div id="overloadModal" class="hidden absolute inset-0 z-30 flex items-center justify-center p-3" style="background:rgba(127, 29, 29, 0.78); backdrop-filter: blur(2px);">
+              <div class="modal-enter w-full rounded-2xl overflow-hidden shadow-2xl border-2 flex flex-col" style="background:#FFF5F5; border-color:#DC2626; color:#1B241E;">
+                <div class="px-4 py-3 text-white flex items-center justify-between" style="background:#DC2626;">
+                  <div>
+                    <div class="text-[10px] font-bold uppercase tracking-wider opacity-90">Physical Outlet Overload Detected</div>
+                    <h2 class="text-sm font-extrabold mt-0.5">🚨 Please Unplug Immediately!</h2>
+                  </div>
+                  <span id="overloadModalWatts" class="px-2.5 py-1 rounded-xl text-xs font-extrabold" style="background:#fff; color:#DC2626;">+450 W</span>
+                </div>
+                <div class="p-4 space-y-3 text-xs">
+                  <p id="overloadReasonText" class="font-bold text-red-900 leading-relaxed"></p>
+                  <div class="rounded-xl p-3 space-y-1.5 border" style="background:#FEE2E2; border-color:#FCA5A5; color:#7F1D1D;">
+                    <div class="font-extrabold text-[11px] uppercase">What happens if left plugged in:</div>
+                    <div id="overloadConseq1">⏱️ Battery hits 20% cutoff in minutes!</div>
+                    <div id="overloadConseq2">⚡ High discharge current stresses Zenova lithium cells &amp; inverter.</div>
+                    <div>🌧️ Rainy forecast ahead — you will lose lights &amp; Wi-Fi tonight!</div>
+                  </div>
+                  <div class="space-y-2 pt-1">
+                    <button onclick="resolveOverloadByUnplug()" class="w-full py-2.5 rounded-xl text-white font-extrabold text-xs shadow" style="background:#0B7A4B;">
+                      ✓ I Unplugged It (Verify Load Dropped)
+                    </button>
+                    <button onclick="triggerAutoRelayCutoff()" class="w-full py-2 rounded-xl border font-bold text-xs" style="border-color:#DC2626; color:#DC2626; background:#fff;">
+                      ⚡ Trigger Smart Relay Auto-Cutoff
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Toast -->
+            <div id="phoneToast" class="hidden absolute bottom-16 left-4 right-4 z-40 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-white shadow-lg text-center" style="background:#1B241E;"></div>
+          </div>
+        </div>
+      </main>
+
+      <!-- LEFT: Simulator Controls -->
+      <aside class="lg:col-span-5 lg:order-1 space-y-4">
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 space-y-4">
+          <div class="border-b border-[var(--card-border)] pb-3">
+            <h2 class="text-base font-bold">2× Zenova 12V 30Ah (60Ah Parallel) Simulator</h2>
+            <p class="text-xs text-[var(--muted-foreground)] mt-1">
+              Test battery warning at <strong>30–40% SoC</strong>, hard cutoff at <strong>20% SoC (151.2 Wh protected — cannot be used)</strong>, and sensor-only outlet plug detection.
+            </p>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wide">
+              1. Battery SoC &amp; Weather State
+            </div>
+            <div class="grid grid-cols-2 gap-2" id="scenarioButtons"></div>
+          </div>
+
+          <div class="rounded-xl border border-[var(--border)] p-3.5 bg-[var(--content)] space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-xs font-bold">1500W Inverter &amp; 60Ah Bank Cap</div>
+                <div id="simLimitLabel" class="text-[11px] text-[var(--muted-foreground)]">Safe Max: 500W • Headroom: 492W</div>
+              </div>
+              <button id="simInverterBtn" onclick="toggleInverter()" class="px-3 py-1.5 rounded-xl text-xs font-bold transition"></button>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-[var(--card-border)] text-center text-xs">
+              <div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">Inverter Tare</div>
+                <div id="simInverterWatts" class="font-bold tabular-nums">8 W</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">Active Load</div>
+                <div id="simApplianceWatts" class="font-bold tabular-nums">0 W</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-[var(--muted-foreground)]">Total Output</div>
+                <div id="simTotalWatts" class="font-bold tabular-nums text-[var(--primary)]">8 W</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-2">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)] uppercase tracking-wide">
+              2. Hardware Outlet Detection Simulator
+            </div>
+            <p class="text-[11px] text-[var(--muted-foreground)]">
+              In the real app, users <strong>cannot</strong> manually add appliances unless the outlet detects watts &gt; 8W. Use these buttons to simulate the outlet sensor:
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="simulatePlugIn(45, 'Stand Fan')" class="text-left px-3 py-2 rounded-xl border border-[var(--border)] hover:border-[var(--primary)] transition text-xs bg-[var(--background)]">
+                <div class="font-semibold">🌀 +45 W Stand Fan</div>
+                <div class="text-[var(--muted-foreground)]">Triggers mandatory form</div>
+              </button>
+              <button onclick="simulatePlugIn(65, 'Laptop Charger')" class="text-left px-3 py-2 rounded-xl border border-[var(--border)] hover:border-[var(--primary)] transition text-xs bg-[var(--background)]">
+                <div class="font-semibold">💻 +65 W Laptop</div>
+                <div class="text-[var(--muted-foreground)]">Triggers mandatory form</div>
+              </button>
+              <button onclick="simulateForcedOverload(450, 'Rice Cooker')" class="text-left px-3 py-2 rounded-xl border border-red-400 hover:bg-red-500/10 transition text-xs bg-[var(--background)]">
+                <div class="font-semibold text-red-600">🚨 Force +450W Cooker</div>
+                <div class="text-[var(--muted-foreground)]">Test overload persuasion</div>
+              </button>
+              <button onclick="simulateForcedOverload(1600, 'Electric Stove')" class="text-left px-3 py-2 rounded-xl border border-red-400 hover:bg-red-500/10 transition text-xs bg-[var(--background)]">
+                <div class="font-semibold text-red-600">🔥 Force +1600W Stove</div>
+                <div class="text-[var(--muted-foreground)]">Exceeds 1500W inverter</div>
+              </button>
+            </div>
+            <div class="flex gap-2 pt-1">
+              <input id="customSpikeWatts" type="number" min="1" max="2500" value="85"
+                class="w-24 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-semibold tabular-nums" />
+              <button onclick="simulateCustomPlugIn()"
+                class="flex-1 px-3 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold hover:opacity-90 transition">
+                + Simulate Outlet Spike (W)
+              </button>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+<script>
+  const LOGO_DATA_URL = "data:image/png;base64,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";
+
+  const MAX_USABLE_WH = 604.8;
+  const PROTECTED_RESERVE_WH = 151.2; // 20% of 756 Wh (2x 12.6V 30Ah Zenova parallel = 60Ah = 756 Wh)
+  const INVERTER_MAX_W = 1500;
+  const INVERTER_EXEMPT_IDLE_W = 8;
+
+  const SCENARIOS = {
+    sunny: {
+      id: 'sunny',
+      label: '☀️ 82% SoC (Healthy)',
+      sub: '496 Wh usable • Max 750W',
+      online: true,
+      batteryPct: 82,
+      batteryV: 12.9,
+      usableWh: 495.9,
+      solarV: 18.5,
+      solarA: 7.57,
+      solarCollectedWh: 312.4,
+      solarStatus: 'Strong PV',
+      panelTempC: 51.4,
+      boxTempC: 36.2,
+      boxHumidity: 52,
+      loadReleasedBaseWh: 42.5,
+      rainyDaysAhead: 0,
+      weatherSummary: 'Sunny 31°C • Clear skies ahead',
+      weatherAdvice: 'High solar yield — safe for light and medium appliances.',
+      forecast: [
+        { day: 'Today', date: 'Sun', temp: '31°C', desc: 'Sunny', badge: 'Good', color: '#0B7A4B' },
+        { day: 'Tue', date: 'Dec 1', temp: '30°C', desc: 'Partly Cloudy', badge: 'Good', color: '#0B7A4B' },
+        { day: 'Wed', date: 'Dec 2', temp: '29°C', desc: 'Clear Sky', badge: 'Good', color: '#0B7A4B' },
+      ]
+    },
+    rainy: {
+      id: 'rainy',
+      label: '🌧️ 55% SoC (Normal)',
+      sub: '265 Wh usable • Max 500W',
+      online: true,
+      batteryPct: 55,
+      batteryV: 12.4,
+      usableWh: 264.6, // (55% - 20% reserve) * 756 Wh = 264.6 Wh above 20% cutoff
+      solarV: 13.2,
+      solarA: 1.40,
+      solarCollectedWh: 48.2,
+      solarStatus: 'Low PV',
+      panelTempC: 29.6,
+      boxTempC: 31.4,
+      boxHumidity: 74,
+      loadReleasedBaseWh: 26.8,
+      rainyDaysAhead: 3,
+      weatherSummary: '28°C Light Rain • 3 rainy days ahead',
+      weatherAdvice: '3 rainy days coming — conserve SoC with light appliances.',
+      forecast: [
+        { day: 'Tue', date: 'Dec 1', temp: '28°C', desc: 'Light Rain', badge: 'Low', color: '#E5484D' },
+        { day: 'Wed', date: 'Dec 2', temp: '28°C', desc: 'Overcast', badge: 'Low', color: '#E5484D' },
+        { day: 'Thu', date: 'Dec 3', temp: '24°C', desc: 'Heavy Rain', badge: 'Low', color: '#E5484D' },
+      ]
+    },
+    warn35: {
+      id: 'warn35',
+      label: '⚠️ 35% SoC (Warning)',
+      sub: '113 Wh usable • Early alert!',
+      online: true,
+      batteryPct: 35,
+      batteryV: 12.0,
+      usableWh: 113.4, // (35% - 20%) * 756 Wh
+      solarV: 0.0,
+      solarA: 0.0,
+      solarCollectedWh: 21.5,
+      solarStatus: 'No PV',
+      panelTempC: 25.1,
+      boxTempC: 32.8,
+      boxHumidity: 76,
+      loadReleasedBaseWh: 58.0,
+      rainyDaysAhead: 3,
+      weatherSummary: '26°C Overcast • Charge battery soon',
+      weatherAdvice: 'Warning: Battery at 35% SoC — recharge soon and avoid heavy loads!',
+      forecast: [
+        { day: 'Tue', date: 'Dec 1', temp: '26°C', desc: 'Heavy Rain', badge: 'Low', color: '#E5484D' },
+        { day: 'Wed', date: 'Dec 2', temp: '27°C', desc: 'Overcast', badge: 'Low', color: '#E5484D' },
+        { day: 'Thu', date: 'Dec 3', temp: '28°C', desc: 'Light Rain', badge: 'Low', color: '#E5484D' },
+      ]
+    },
+    cutoff20: {
+      id: 'cutoff20',
+      label: '🛑 20% SoC (Cutoff!)',
+      sub: '0 Wh usable • Needs charge!',
+      online: true,
+      batteryPct: 20,
+      batteryV: 11.4,
+      usableWh: 0.0, // Reached 20% reserve floor (151.2 Wh protected) -> CANNOT BE USED
+      solarV: 0.0,
+      solarA: 0.0,
+      solarCollectedWh: 12.0,
+      solarStatus: 'No PV',
+      panelTempC: 24.5,
+      boxTempC: 31.0,
+      boxHumidity: 78,
+      loadReleasedBaseWh: 72.0,
+      rainyDaysAhead: 3,
+      weatherSummary: '24°C Heavy Rain • Recharge needed',
+      weatherAdvice: '20% Reserve Reached — Battery CANNOT be used. Recharge now!',
+      forecast: [
+        { day: 'Tue', date: 'Dec 1', temp: '26°C', desc: 'Heavy Rain', badge: 'Low', color: '#E5484D' },
+        { day: 'Wed', date: 'Dec 2', temp: '27°C', desc: 'Overcast', badge: 'Low', color: '#E5484D' },
+        { day: 'Thu', date: 'Dec 3', temp: '28°C', desc: 'Light Rain', badge: 'Low', color: '#E5484D' },
+      ]
+    },
+    offline: {
+      id: 'offline',
+      label: '📡 Offline',
+      sub: 'Live readings blank (—)',
+      online: false,
+      batteryPct: 0,
+      batteryV: 0.0,
+      usableWh: 0.0,
+      solarV: 0.0,
+      solarA: 0.0,
+      solarCollectedWh: 48.2,
+      solarStatus: 'Offline',
+      panelTempC: 0,
+      boxTempC: 0,
+      boxHumidity: 0,
+      loadReleasedBaseWh: 26.8,
+      rainyDaysAhead: 3,
+      lastKnownSoC: 55,
+      lastSeen: 'Nov 29, 1:50 PM',
+      weatherSummary: 'Last forecast: 3 rainy days ahead',
+      weatherAdvice: 'Device offline — waiting for connection.',
+      forecast: [
+        { day: 'Tue', date: 'Dec 1', temp: '28°C', desc: 'Light Rain', badge: 'Low', color: '#E5484D' },
+        { day: 'Wed', date: 'Dec 2', temp: '28°C', desc: 'Overcast', badge: 'Low', color: '#E5484D' },
+        { day: 'Thu', date: 'Dec 3', temp: '24°C', desc: 'Heavy Rain', badge: 'Low', color: '#E5484D' },
+      ]
+    }
+  };
+
+  function makeIconThumb(bg, emoji) {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120" viewBox="0 0 120 120">
+      <rect width="120" height="120" rx="18" fill="${bg}"/>
+      <text x="60" y="72" font-size="48" text-anchor="middle">${emoji}</text>
+    </svg>`;
+    return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+  }
+
+  const SAMPLE_PHOTOS = {
+    fan: makeIconThumb('#E6F4EA', '🌀'),
+    laptop: makeIconThumb('#E8F0FE', '💻'),
+    tv: makeIconThumb('#FEF7E0', '📺'),
+    cooker: makeIconThumb('#FCE8E6', '🍚'),
+    light: makeIconThumb('#FFF8E1', '💡'),
+    router: makeIconThumb('#E0F2F1', '📶'),
+    phone: makeIconThumb('#F3E8FD', '📱'),
+  };
+
+  const CATALOG_APPLIANCES = [
+    { id: 'c1', name: 'LED Work Lamp', watts: 15, area: 'Study / Office', photo: SAMPLE_PHOTOS.light },
+    { id: 'c2', name: 'Wi-Fi Router', watts: 12, area: 'Living Room', photo: SAMPLE_PHOTOS.router },
+    { id: 'c3', name: 'Phone Charger', watts: 20, area: 'Bedroom', photo: SAMPLE_PHOTOS.phone },
+    { id: 'c4', name: 'Stand Fan', watts: 45, area: 'Bedroom', photo: SAMPLE_PHOTOS.fan },
+    { id: 'c5', name: 'Laptop Charger', watts: 65, area: 'Study / Office', photo: SAMPLE_PHOTOS.laptop },
+    { id: 'c6', name: 'LED Smart TV', watts: 120, area: 'Living Room', photo: SAMPLE_PHOTOS.tv },
+    { id: 'c7', name: 'Mini Rice Cooker', watts: 450, area: 'Kitchen', photo: SAMPLE_PHOTOS.cooker },
+    { id: 'c8', name: 'Electric Kettle', watts: 1200, area: 'Kitchen', photo: SAMPLE_PHOTOS.cooker },
+  ];
+
+  const ANALYTICS_DATA = {
+    solar: {
+      Daily:   { unit: 'W',   maxScale: 160, ticks: ['160W', '120W', '80W', '40W', '0W'],   labels: ['6AM', '9AM', '12PM', '3PM', '6PM'],  values: [12, 68, 140, 95, 18], peak: '140 W', sunH: '4.8 h' },
+      Weekly:  { unit: 'Wh',  maxScale: 600, ticks: ['600', '450', '300', '150', '0'],       labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], values: [420, 380, 190, 260, 510, 495, 312], peak: '510 Wh', sunH: '26.4 h' },
+      Monthly: { unit: 'kWh', maxScale: 4.0, ticks: ['4.0', '3.0', '2.0', '1.0', '0'],       labels: ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4'],        values: [2.8, 3.4, 2.1, 2.9], peak: '3.4 kWh', sunH: '112 h' },
+      Yearly:  { unit: 'kWh', maxScale: 16,  ticks: ['16', '12', '8', '4', '0'],             labels: ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'], values: [11.2, 13.8, 14.5, 9.6, 10.4, 11.8], peak: '14.5 kWh', sunH: '1,340 h' }
+    },
+    load: {
+      Daily:   { unit: 'W',   maxScale: 160, ticks: ['160W', '120W', '80W', '40W', '0W'],   labels: ['6AM', '9AM', '12PM', '3PM', '6PM'],  values: [8, 28, 53, 65, 45], peak: '65 W', avg: '39.8 W' },
+      Weekly:  { unit: 'Wh',  maxScale: 500, ticks: ['500', '375', '250', '125', '0'],       labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], values: [310, 295, 220, 340, 410, 390, 268], peak: '410 Wh', avg: '319 Wh/d' },
+      Monthly: { unit: 'kWh', maxScale: 3.5, ticks: ['3.5', '2.6', '1.8', '0.9', '0'],       labels: ['Wk 1', 'Wk 2', 'Wk 3', 'Wk 4'],        values: [2.1, 2.5, 1.9, 2.4], peak: '2.5 kWh', avg: '2.2 kWh' },
+      Yearly:  { unit: 'kWh', maxScale: 14,  ticks: ['14', '10.5', '7', '3.5', '0'],         labels: ['Jan', 'Mar', 'May', 'Jul', 'Sep', 'Nov'], values: [9.4, 10.2, 11.8, 10.5, 9.8, 10.1], peak: '11.8 kWh', avg: '10.3 kWh' }
+    },
+    battery: {
+      Daily:   { samples: 93,    chg: 18, dis: 32, cyc: 8,  idle: 42 },
+      Weekly:  { samples: 651,   chg: 28, dis: 36, cyc: 12, idle: 24 },
+      Monthly: { samples: 2790,  chg: 31, dis: 34, cyc: 14, idle: 21 },
+      Yearly:  { samples: 33480, chg: 33, dis: 35, cyc: 15, idle: 17 }
+    }
+  };
+
+  let state = {
+    scenario: 'rainy',
+    activeTab: 'dashboard',
+    highlightedCard: null, // 'pv' | 'battery' | 'load'
+    inverterOn: true,
+    filterStatus: 'All',
+    trackedLoads: [],
+    pendingDetections: [],
+    forcedOverload: null,
+    modalOpen: false,
+    overloadModalOpen: false,
+    modalPhotoDataUrl: null,
+    minimizeCountdown: 0,
+    minimizeTimerId: null,
+    demoRunning: false,
+    demoTimers: [],
+    livePvDelta: 0,
+    analyticsRange: { solar: 'Daily', load: 'Daily', battery: 'Daily' },
+    exportFrom: '2026-10-30',
+    exportTo: '2026-11-29',
+    activities: [
+      { title: '1500W Inverter ON (8W Exempt)', detail: 'Inverter idle tare is 8 W — exempted from mandatory plug form.', time: '1:54 PM', type: 'info' },
+      { title: 'Signed In', detail: 'Connected to AdlaWatt (2× Zenova 12V 30Ah Parallel).', time: '12:08 PM', type: 'info' }
+    ]
+  };
+
+  function getScenario() { return SCENARIOS[state.scenario]; }
+  function isBatteryCutoff() { const sc = getScenario(); return sc.online && sc.batteryPct <= 20; }
+  function isBatteryWarning() { const sc = getScenario(); return sc.online && sc.batteryPct > 20 && sc.batteryPct <= 40; }
+
+  function getSolarWatts() {
+    const sc = getScenario();
+    if (!sc.online) return 0;
+    const base = sc.solarV * sc.solarA;
+    return Math.max(0, base + (base > 0 ? state.livePvDelta : 0));
+  }
+  function getInverterIdleWatts() { return state.inverterOn && getScenario().online && !isBatteryCutoff() ? INVERTER_EXEMPT_IDLE_W : 0; }
+  function getTrackedApplianceWatts() { return state.trackedLoads.reduce((s, x) => s + x.watts, 0); }
+  function getPendingApplianceWatts() { return state.pendingDetections.reduce((s, x) => s + x.deltaWatts, 0); }
+  function getForcedWatts() { return state.forcedOverload ? state.forcedOverload.watts : 0; }
+  function getTotalLoadWatts() {
+    if (!getScenario().online || isBatteryCutoff()) return getForcedWatts();
+    return getInverterIdleWatts() + getTrackedApplianceWatts() + getPendingApplianceWatts() + getForcedWatts();
+  }
+  function getLoadVoltage() { return state.inverterOn && getScenario().online && !isBatteryCutoff() ? 220 : 0; }
+  function getLoadCurrent() { const v = getLoadVoltage(); return v > 0 ? getTotalLoadWatts() / v : 0; }
+  function getBatteryCurrent() {
+    const sc = getScenario();
+    if (!sc.online || sc.batteryV <= 0) return 0;
+    return (getSolarWatts() - getTotalLoadWatts()) / sc.batteryV;
+  }
+  function getLoadReleasedWh() { return getScenario().loadReleasedBaseWh + getTrackedApplianceWatts() * 0.25; }
+
+  function getBatteryMaxDischargeW() {
+    const sc = getScenario();
+    if (!sc.online || sc.batteryPct <= 20 || sc.usableWh <= 0) return 0; // <= 20% cannot be used!
+    if (sc.batteryPct <= 40) return 150; // 30-40% warning range: low safe limit
+    if (sc.batteryPct <= 60) return 500;
+    return 750;
+  }
+  function getEffectiveSystemMaxW() { return Math.min(INVERTER_MAX_W, getBatteryMaxDischargeW()); }
+  function getRemainingHeadroomW(excludePending = false) {
+    const sc = getScenario();
+    if (!sc.online || isBatteryCutoff()) return 0;
+    const used = getInverterIdleWatts() + getTrackedApplianceWatts() + getForcedWatts() + (excludePending ? 0 : getPendingApplianceWatts());
+    return Math.max(0, getEffectiveSystemMaxW() - used);
+  }
+
+  function checkCapacityViolation(applianceWatts, excludePending = false) {
+    const sc = getScenario();
+    if (!sc.online) return 'Device is offline — cannot add appliances.';
+    if (isBatteryCutoff()) return 'Battery at 20% Reserve Cutoff — CANNOT be used! Recharge required.';
+    const currentUsed = getInverterIdleWatts() + getTrackedApplianceWatts() + getForcedWatts() + (excludePending ? 0 : getPendingApplianceWatts());
+    const projectedTotal = currentUsed + applianceWatts;
+    const batMax = getBatteryMaxDischargeW();
+    if (projectedTotal > INVERTER_MAX_W) return `Total ${projectedTotal}W exceeds the ${INVERTER_MAX_W}W inverter rating!`;
+    if (projectedTotal > batMax) return `Total ${projectedTotal}W exceeds safe limit (${batMax}W at ${sc.batteryPct}% SoC)!`;
+    return null;
+  }
+
+  function formatHours(hours) {
+    if (!isFinite(hours) || hours <= 0) return '0m';
+    if (hours >= 99) return '99h+';
+    const h = Math.floor(hours);
+    const m = Math.round((hours - h) * 60);
+    if (h === 0) return `${m}m`;
+    if (m === 0) return `${h}h`;
+    return `${h}h ${m}m`;
+  }
+
+  function evaluateApplianceSafety(applianceWatts, includeExisting = true) {
+    const sc = getScenario();
+    if (!sc.online) return { level: 'Offline', shortLabel: 'Offline', badgeBg: '#E5E7EB', badgeText: '#374151', reason: 'Device offline', blocked: true };
+    if (isBatteryCutoff()) return { level: 'Blocked', shortLabel: '🛑 Needs Charge', badgeBg: '#FEE2E2', badgeText: '#991B1B', reason: '20% cutoff — recharge first', blocked: true };
+
+    const violation = checkCapacityViolation(applianceWatts, !includeExisting);
+    if (violation) return { level: 'Blocked', shortLabel: '🚫 Blocked', badgeBg: '#FEE2E2', badgeText: '#991B1B', reason: `Exceeds ${getEffectiveSystemMaxW()}W limit`, blocked: true };
+
+    const solarW = getSolarWatts();
+    const baseLoad = includeExisting ? getTotalLoadWatts() : INVERTER_EXEMPT_IDLE_W;
+    const combinedW = baseLoad + applianceWatts;
+    const netDrain = Math.max(1, combinedW - solarW);
+    const combinedHours = sc.usableWh / netDrain;
+    const minSafeHours = sc.rainyDaysAhead >= 2 ? 4.0 : 2.5;
+    const minLimitedHours = sc.rainyDaysAhead >= 2 ? 1.5 : 1.0;
+
+    if (solarW >= combinedW && sc.batteryPct >= 40) return { level: 'Safe', shortLabel: '✅ Safe', badgeBg: '#DCFCE7', badgeText: '#166534', reason: 'Covered by PV input', blocked: false };
+    if (combinedHours >= minSafeHours && applianceWatts <= 150) return { level: 'Safe', shortLabel: '✅ Safe', badgeBg: '#DCFCE7', badgeText: '#166534', reason: 'Healthy SoC margin', blocked: false };
+    if (combinedHours >= minLimitedHours) return { level: 'Caution', shortLabel: '⚠️ Caution', badgeBg: '#FEF3C7', badgeText: '#92400E', reason: 'Limit run duration', blocked: false };
+    return { level: 'Caution', shortLabel: '⚠️ High Drain', badgeBg: '#FEF3C7', badgeText: '#92400E', reason: 'Short runtime left', blocked: false };
+  }
+
+  function getSafeWattBudget() {
+    const sc = getScenario();
+    if (!sc.online || isBatteryCutoff()) return 0;
+    const targetHours = sc.rainyDaysAhead >= 2 ? 4.0 : 2.5;
+    const advisoryBudget = Math.max(0, Math.floor((sc.usableWh / targetHours) + getSolarWatts() - getTotalLoadWatts()));
+    return Math.min(advisoryBudget, getRemainingHeadroomW());
+  }
+
+  function showToast(msg) {
+    const el = document.getElementById('phoneToast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(window.__toastTimer);
+    window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+  }
+
+  function nowTimeLabel() {
+    return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  // --- LIVE PV HEARTBEAT ---
+  setInterval(() => {
+    const sc = getScenario();
+    if (!sc.online) return;
+    if (sc.solarV * sc.solarA > 0) {
+      state.livePvDelta = Number(((Math.random() - 0.45) * 2.4).toFixed(1));
+      sc.solarCollectedWh = Number((sc.solarCollectedWh + (getSolarWatts() / 3600) * 5).toFixed(2));
+    } else state.livePvDelta = 0;
+    if (getTotalLoadWatts() > 0) sc.loadReleasedBaseWh = Number((sc.loadReleasedBaseWh + (getTotalLoadWatts() / 3600) * 5).toFixed(2));
+    if (state.activeTab === 'dashboard' && !state.modalOpen && !state.overloadModalOpen) renderAll();
+  }, 2500);
+
+  // --- 10s AUTO-RETURN ---
+  function clearMinimizeCountdown() {
+    if (state.minimizeTimerId) { clearInterval(state.minimizeTimerId); state.minimizeTimerId = null; }
+    state.minimizeCountdown = 0;
+  }
+
+  function startMinimizeCountdown() {
+    clearMinimizeCountdown();
+    state.minimizeCountdown = 10;
+    renderHeaderAndBanners();
+    state.minimizeTimerId = setInterval(() => {
+      state.minimizeCountdown -= 1;
+      if (state.minimizeCountdown <= 0) {
+        clearMinimizeCountdown();
+        if (state.pendingDetections.length > 0 && !state.modalOpen) {
+          showToast('10s elapsed — reopening mandatory form!');
+          openNextPendingModal();
+        }
+      } else renderHeaderAndBanners();
+    }, 1000);
+  }
+
+  // --- UNPLUGGED POPUP MESSAGE ---
+  function showUnplugPopup(applianceName, watts) {
+    document.getElementById('unplugPopupTitle').textContent = `${applianceName} has been unplugged!`;
+    document.getElementById('unplugPopupDesc').textContent =
+      `Outlet load dropped by -${watts} W. Active output is now ${getTotalLoadWatts()} W and remaining battery runtime has been updated.`;
+    document.getElementById('unplugPopupModal').classList.remove('hidden');
+    clearTimeout(window.__unplugTimer);
+    window.__unplugTimer = setTimeout(() => closeUnplugPopup(), 4500);
+  }
+
+  function closeUnplugPopup() {
+    clearTimeout(window.__unplugTimer);
+    document.getElementById('unplugPopupModal').classList.add('hidden');
+  }
+
+  // --- SIMULATIONS ---
+  function stopDemo() {
+    state.demoTimers.forEach(t => clearTimeout(t));
+    state.demoTimers = [];
+    state.demoRunning = false;
+    document.getElementById('demoBanner').classList.add('hidden');
+    document.getElementById('demoBtnLabel').textContent = 'Plug-In Demo';
+  }
+
+  function runAnimatedDemo() {
+    if (state.demoRunning) { stopDemo(); return; }
+    resetDemo();
+    state.demoRunning = true;
+    state.inverterOn = false;
+    state.activeTab = 'dashboard';
+    renderAll();
+
+    document.getElementById('demoBtnLabel').textContent = 'Running...';
+    const banner = document.getElementById('demoBanner');
+    const bannerTxt = document.getElementById('demoBannerText');
+    banner.classList.remove('hidden');
+    bannerTxt.textContent = 'Step 1/3: Turning on 1500W Inverter (0W → 8W)...';
+
+    state.demoTimers.push(setTimeout(() => {
+      state.inverterOn = true;
+      state.activities.unshift({ title: '1500W Inverter ON (8 W)', detail: 'Exempted! Under 8 W standby tare.', time: nowTimeLabel(), type: 'info' });
+      renderAll();
+      showToast('Inverter ON (8W) — Exempted!');
+      bannerTxt.textContent = 'Step 2/3: Plugging Stand Fan (+45W)...';
+    }, 1100));
+
+    state.demoTimers.push(setTimeout(() => {
+      bannerTxt.textContent = 'Step 3/3: Load > 8W (53W)! Mandatory form opened.';
+      simulatePlugIn(45, 'Stand Fan');
+      stopDemo();
+    }, 3100));
+  }
+
+  function runOfflineToOnlineSim() {
+    stopDemo();
+    clearMinimizeCountdown();
+    state.scenario = 'offline';
+    state.activeTab = 'dashboard';
+    state.modalOpen = false;
+    state.overloadModalOpen = false;
+    document.getElementById('plugModal').classList.add('hidden');
+    document.getElementById('overloadModal').classList.add('hidden');
+    renderAll();
+
+    state.demoRunning = true;
+    const banner = document.getElementById('demoBanner');
+    const bannerTxt = document.getElementById('demoBannerText');
+    banner.classList.remove('hidden');
+    bannerTxt.textContent = 'Step 1/2: Device Offline (live readings blank "—")...';
+
+    state.demoTimers.push(setTimeout(() => {
+      bannerTxt.textContent = 'Step 2/2: Reconnecting to AdlaWatt controller...';
+    }, 1500));
+
+    state.demoTimers.push(setTimeout(() => {
+      state.scenario = 'rainy';
+      state.activities.unshift({ title: 'Device Back Online', detail: 'Live PV, Battery SoC, DS18B20/DHT22 & Load restored.', time: nowTimeLabel(), type: 'info' });
+      stopDemo();
+      renderAll();
+      showToast('System Online — live telemetry active!');
+    }, 3000));
+  }
+
+  // --- FORCED OVERLOAD ---
+  function simulateForcedOverload(watts, name) {
+    if (!getScenario().online) state.scenario = 'warn35';
+    if (!state.inverterOn) state.inverterOn = true;
+    if (watts === 450 && getScenario().batteryPct > 40) state.scenario = 'warn35';
+    const violation = checkCapacityViolation(watts, false) || `Physical plug ${watts}W exceeds safe limit!`;
+    state.forcedOverload = { name, watts, reason: violation };
+    state.activities.unshift({ title: `🚨 Overload: ${name} (${watts} W)`, detail: violation, time: nowTimeLabel(), type: 'alert' });
+    openOverloadModal();
+    renderAll();
+  }
+
+  function openOverloadModal() {
+    if (!state.forcedOverload) return;
+    const sc = getScenario();
+    const totalW = getTotalLoadWatts();
+    const minsLeft = sc.usableWh > 0 ? Math.max(1, Math.round((sc.usableWh / totalW) * 60)) : 0;
+    const ampsFromBat = sc.batteryV > 0 ? (totalW / sc.batteryV).toFixed(1) : '—';
+    state.overloadModalOpen = true;
+    document.getElementById('overloadModalWatts').textContent = `+${state.forcedOverload.watts} W`;
+    document.getElementById('overloadReasonText').textContent =
+      `You plugged in ${state.forcedOverload.name} (${state.forcedOverload.watts} W), pushing total load to ${totalW} W. ${state.forcedOverload.reason}`;
+    document.getElementById('overloadConseq1').innerHTML =
+      isBatteryCutoff()
+        ? `🛑 Battery is ALREADY at <strong>20% cutoff</strong> — cannot be used!`
+        : `⏱️ Battery will hit 20% cutoff in just <strong>${minsLeft} minutes</strong>!`;
+    document.getElementById('overloadConseq2').innerHTML =
+      `⚡ Drawing <strong>${ampsFromBat} A</strong> from Zenova 60Ah bank — heats cells &amp; inverter!`;
+    document.getElementById('overloadModal').classList.remove('hidden');
+  }
+
+  function resolveOverloadByUnplug() {
+    if (!state.forcedOverload) return;
+    const removed = state.forcedOverload;
+    state.forcedOverload = null;
+    state.overloadModalOpen = false;
+    document.getElementById('overloadModal').classList.add('hidden');
+    state.activities.unshift({ title: `Unplugged ${removed.name}`, detail: `-${removed.watts} W removed. Load cleared.`, time: nowTimeLabel(), type: 'info' });
+    renderAll();
+    showUnplugPopup(removed.name, removed.watts);
+  }
+
+  function triggerAutoRelayCutoff() {
+    if (!state.forcedOverload) return;
+    const removed = state.forcedOverload;
+    state.forcedOverload = null;
+    state.overloadModalOpen = false;
+    state.inverterOn = false;
+    state.trackedLoads = [];
+    document.getElementById('overloadModal').classList.add('hidden');
+    state.activities.unshift({ title: `Relay Auto-Cutoff Tripped`, detail: `Cut AC output to protect 60Ah bank from ${removed.name} (${removed.watts} W).`, time: nowTimeLabel(), type: 'alert' });
+    showToast('Smart Relay cut AC output to protect battery!');
+    renderAll();
+  }
+
+  // --- NORMAL HARDWARE ACTIONS ---
+  function setScenario(id) {
+    state.scenario = id;
+    const sc = getScenario();
+    if (id === 'cutoff20') {
+      state.inverterOn = false;
+      state.trackedLoads = [];
+      state.pendingDetections = [];
+      clearMinimizeCountdown();
+      state.modalOpen = false;
+      document.getElementById('plugModal').classList.add('hidden');
+      state.activities.unshift({ title: '🛑 20% Cutoff Reached', detail: '151.2 Wh reserve protected — cannot be used. Charge required.', time: nowTimeLabel(), type: 'alert' });
+      showToast('Battery at 20% Cutoff — Cannot be used! Please charge.');
+    } else if (id === 'warn35') {
+      state.activities.unshift({ title: '⚠️ Low Battery Warning (35%)', detail: 'Between 30–40% SoC — recharge soon!', time: nowTimeLabel(), type: 'alert' });
+      showToast('Warning: Battery at 35% SoC — charge soon!');
+    }
+    renderAll();
+  }
+
+  function toggleInverter() {
+    if (!getScenario().online) state.scenario = 'rainy';
+    if (isBatteryCutoff()) {
+      showToast('Cannot turn ON inverter at 20% cutoff! Charge battery first.');
+      return;
+    }
+    state.inverterOn = !state.inverterOn;
+    if (state.inverterOn) {
+      state.activities.unshift({ title: '1500W Inverter ON (8W Exempt)', detail: 'Standby tare 8 W — exempted.', time: nowTimeLabel(), type: 'info' });
+      showToast('Inverter ON (8W idle exempted)');
+    } else {
+      state.trackedLoads = [];
+      state.pendingDetections = [];
+      state.forcedOverload = null;
+      clearMinimizeCountdown();
+      state.modalOpen = false;
+      state.overloadModalOpen = false;
+      document.getElementById('plugModal').classList.add('hidden');
+      document.getElementById('overloadModal').classList.add('hidden');
+      state.activities.unshift({ title: '1500W Inverter OFF', detail: 'AC load output 0 W.', time: nowTimeLabel(), type: 'info' });
+      showToast('Inverter turned OFF (0 W)');
+    }
+    renderAll();
+  }
+
+  function simulatePlugIn(applianceWatts, suggestedName = '') {
+    if (!getScenario().online) { showToast('Device is Offline!'); return; }
+    if (isBatteryCutoff()) { showToast('Battery at 20% Cutoff — Cannot be used! Charge first.'); return; }
+    if (!state.inverterOn) state.inverterOn = true;
+
+    const violation = checkCapacityViolation(Number(applianceWatts), false);
+    if (violation) { showToast(`Blocked: ${violation}`); return; }
+
+    const prevTotal = getTotalLoadWatts();
+    const newTotal = prevTotal + Number(applianceWatts);
+    if (newTotal <= INVERTER_EXEMPT_IDLE_W) { showToast(`Load ${newTotal}W ≤ 8W exempt.`); renderAll(); return; }
+
+    state.pendingDetections.push({
+      id: 'p_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+      deltaWatts: Number(applianceWatts),
+      prevTotal,
+      newTotal,
+      suggestedName
+    });
+    state.activities.unshift({ title: `Plug Detected (+${applianceWatts} W)`, detail: `Load jumped ${prevTotal} W → ${newTotal} W.`, time: nowTimeLabel(), type: 'alert' });
+    if (!state.modalOpen) openNextPendingModal();
+    else renderAll();
+  }
+
+  function simulateCustomPlugIn() {
+    const val = Number(document.getElementById('customSpikeWatts').value);
+    if (!val || val < 1) return;
+    simulatePlugIn(val, '');
+  }
+
+  function unplugAppliance(id) {
+    const idx = state.trackedLoads.findIndex(x => x.id === id);
+    if (idx === -1) return;
+    const removed = state.trackedLoads.splice(idx, 1)[0];
+    state.activities.unshift({ title: `Unplugged: ${removed.name}`, detail: `-${removed.watts} W removed from outlet.`, time: nowTimeLabel(), type: 'info' });
+    renderAll();
+    showUnplugPopup(removed.name, removed.watts);
+  }
+
+  function resetDemo() {
+    stopDemo();
+    clearMinimizeCountdown();
+    state.scenario = 'rainy';
+    state.inverterOn = true;
+    state.trackedLoads = [];
+    state.pendingDetections = [];
+    state.forcedOverload = null;
+    state.modalOpen = false;
+    state.overloadModalOpen = false;
+    state.livePvDelta = 0;
+    document.getElementById('plugModal').classList.add('hidden');
+    document.getElementById('overloadModal').classList.add('hidden');
+    closeUnplugPopup();
+    renderAll();
+  }
+
+  // --- MANDATORY MODAL ---
+  function openNextPendingModal() {
+    clearMinimizeCountdown();
+    if (state.pendingDetections.length === 0) {
+      state.modalOpen = false;
+      document.getElementById('plugModal').classList.add('hidden');
+      renderAll();
+      return;
+    }
+    const current = state.pendingDetections[0];
+    state.modalOpen = true;
+    state.modalPhotoDataUrl = null;
+    document.getElementById('modalQueueLabel').textContent = state.pendingDetections.length > 1 ? `1 of ${state.pendingDetections.length} waiting` : `Required`;
+    document.getElementById('modalDeltaBadge').textContent = `+${current.deltaWatts} W`;
+    document.getElementById('modalJumpDetail').textContent = `${current.prevTotal} W → ${current.newTotal} W (+${current.deltaWatts} W)`;
+    document.getElementById('formName').value = current.suggestedName || '';
+    document.getElementById('formWatts').value = current.deltaWatts;
+    document.getElementById('formDetectedHint').textContent = current.deltaWatts;
+    document.getElementById('formError').classList.add('hidden');
+    document.getElementById('formImageInput').value = '';
+
+    const low = current.suggestedName.toLowerCase();
+    if (low.includes('fan')) pickSampleIcon('fan');
+    else if (low.includes('laptop')) pickSampleIcon('laptop');
+    else if (low.includes('lamp')) pickSampleIcon('light');
+    else if (low.includes('tv')) pickSampleIcon('tv');
+    else if (low.includes('cooker')) pickSampleIcon('cooker');
+    else {
+      state.modalPhotoDataUrl = null;
+      document.getElementById('formImagePreview').innerHTML = `<span class="text-[10px] text-center px-1" style="color:#6B7280;">No photo</span>`;
+    }
+    updateModalAdvicePreview();
+    document.getElementById('plugModal').classList.remove('hidden');
+    renderAll();
+  }
+
+  function quickFillName(name) {
+    document.getElementById('formName').value = name;
+    const n = name.toLowerCase();
+    if (n.includes('fan')) pickSampleIcon('fan');
+    else if (n.includes('laptop')) pickSampleIcon('laptop');
+    else if (n.includes('lamp')) pickSampleIcon('light');
+    else if (n.includes('tv')) pickSampleIcon('tv');
+  }
+
+  function pickSampleIcon(key) {
+    const url = SAMPLE_PHOTOS[key];
+    state.modalPhotoDataUrl = url;
+    document.getElementById('formImagePreview').innerHTML = `<img src="${url}" alt="${key}" class="w-full h-full object-cover" />`;
+  }
+
+  function handleImageUpload(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(e) {
+      state.modalPhotoDataUrl = e.target.result;
+      document.getElementById('formImagePreview').innerHTML = `<img src="${e.target.result}" alt="Appliance" class="w-full h-full object-cover" />`;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function updateModalAdvicePreview() {
+    const watts = Number(document.getElementById('formWatts').value) || 0;
+    const el = document.getElementById('modalAdvicePreview');
+    const alertBox = document.getElementById('modalLimitAlert');
+    const submitBtn = document.getElementById('modalSubmitBtn');
+
+    if (watts <= 0) {
+      el.textContent = 'Enter W'; el.style.background = '#E5E7EB'; el.style.color = '#374151';
+      alertBox.classList.add('hidden'); submitBtn.disabled = true; submitBtn.style.opacity = '0.5';
+      return;
+    }
+    const violation = checkCapacityViolation(watts, true);
+    if (violation) {
+      el.textContent = '🚫 Blocked'; el.style.background = '#FEE2E2'; el.style.color = '#991B1B';
+      alertBox.textContent = violation; alertBox.classList.remove('hidden');
+      submitBtn.disabled = true; submitBtn.style.opacity = '0.5';
+      return;
+    }
+    alertBox.classList.add('hidden'); submitBtn.disabled = false; submitBtn.style.opacity = '1';
+    const ev = evaluateApplianceSafety(watts, false);
+    el.textContent = ev.shortLabel; el.style.background = ev.badgeBg; el.style.color = ev.badgeText;
+  }
+
+  function submitPlugForm(e) {
+    e.preventDefault();
+    const name = document.getElementById('formName').value.trim();
+    const watts = Number(document.getElementById('formWatts').value);
+    const area = document.getElementById('formArea').value;
+    const errEl = document.getElementById('formError');
+
+    if (!name || !watts || watts <= 0) { errEl.textContent = 'Enter name and exact watts.'; errEl.classList.remove('hidden'); return; }
+    const violation = checkCapacityViolation(watts, true);
+    if (violation) { errEl.textContent = violation; errEl.classList.remove('hidden'); return; }
+
+    const current = state.pendingDetections.shift();
+    state.trackedLoads.unshift({
+      id: 't_' + Date.now(), name, watts, detectedDelta: current ? current.deltaWatts : watts,
+      area, photo: state.modalPhotoDataUrl || SAMPLE_PHOTOS.light, pluggedAt: nowTimeLabel()
+    });
+    state.activities.unshift({ title: `Registered ${name} (${watts} W)`, detail: `Tracked in ${area}.`, time: nowTimeLabel(), type: 'plug' });
+    showToast(`${name} (${watts} W) tracked!`);
+
+    if (state.pendingDetections.length > 0) openNextPendingModal();
+    else { state.modalOpen = false; document.getElementById('plugModal').classList.add('hidden'); state.activeTab = 'electronics'; renderAll(); }
+  }
+
+  function minimizePendingModal() {
+    state.modalOpen = false;
+    document.getElementById('plugModal').classList.add('hidden');
+    startMinimizeCountdown();
+    showToast('Minimized — popup returns in 10s.');
+    renderAll();
+  }
+
+  function switchTab(tab, scrollToActivity = false) {
+    state.activeTab = tab;
+    renderAll();
+    const container = document.getElementById('phoneContent');
+    if (scrollToActivity && tab === 'dashboard') {
+      setTimeout(() => { const act = document.getElementById('recentActivityCard'); if (act) act.scrollIntoView({ behavior: 'smooth' }); }, 40);
+    } else container.scrollTop = 0;
+  }
+
+  function highlightFlowCard(target) {
+    state.highlightedCard = state.highlightedCard === target ? null : target;
+    renderAll();
+    if (state.highlightedCard) {
+      const idMap = { pv: 'pvCard', battery: 'batteryCard', load: 'loadCard' };
+      setTimeout(() => {
+        const el = document.getElementById(idMap[target]);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 40);
+    }
+  }
+
+  function setAnalyticsRange(card, range) { state.analyticsRange[card] = range; renderAll(); }
+
+  // Per-table OR Overall Report CSV / PDF export
+  function exportTableReport(tableKey, format) {
+    if (!state.exportFrom || !state.exportTo || state.exportFrom > state.exportTo) {
+      showToast('Please select a valid From/To date range!');
+      return;
+    }
+
+    if (tableKey === 'all') {
+      const fname = `AdlaWatt_Overall_Report_${state.exportFrom}_to_${state.exportTo}`;
+      if (format === 'CSV') {
+        let csv = `AdlaWatt Overall Energy Report,${state.exportFrom} to ${state.exportTo}\n`;
+        csv += `Battery Config,2x Zenova 12V 30Ah Parallel (60Ah = 756 Wh | 20% Reserve = 151.2 Wh)\n\n`;
+        ['solar', 'load'].forEach(k => {
+          const r = state.analyticsRange[k];
+          const d = ANALYTICS_DATA[k][r];
+          csv += `--- ${k.toUpperCase()} (${r}) ---\nTime/Bucket,Value (${d.unit})\n`;
+          d.labels.forEach((lbl, i) => { csv += `${lbl},${d.values[i]}\n`; });
+          csv += `\n`;
+        });
+        const br = state.analyticsRange.battery;
+        const b = ANALYTICS_DATA.battery[br];
+        csv += `--- BATTERY ACTIVITY (${br}) ---\nSamples,Charging %,Discharging %,Cycle %,Idle %\n${b.samples},${b.chg},${b.dis},${b.cyc},${b.idle}\n`;
+        triggerCsvDownload(csv, `${fname}.csv`);
+        showToast(`Downloaded Overall CSV (${state.exportFrom} → ${state.exportTo})`);
+      } else {
+        showToast(`Printed/Exported Overall PDF (${state.exportFrom} → ${state.exportTo})`);
+      }
+      return;
+    }
+
+    const range = state.analyticsRange[tableKey];
+    const titleMap = { solar: 'Solar_Yield', load: 'Load_Consumption', battery: 'Battery_Activity' };
+    const filename = `AdlaWatt_${titleMap[tableKey]}_${range}_${state.exportFrom}_to_${state.exportTo}`;
+
+    if (format === 'CSV') {
+      let csv = `Table,Period,From Date,To Date\n${titleMap[tableKey]},${range},${state.exportFrom},${state.exportTo}\n\n`;
+      if (tableKey === 'battery') {
+        const b = ANALYTICS_DATA.battery[range];
+        csv += `Samples,Charging %,Discharging %,Cycle %,Idle %\n${b.samples},${b.chg},${b.dis},${b.cyc},${b.idle}\n`;
+      } else {
+        const d = ANALYTICS_DATA[tableKey][range];
+        csv += `Time/Bucket,Value (${d.unit})\n`;
+        d.labels.forEach((lbl, idx) => { csv += `${lbl},${d.values[idx]}\n`; });
+      }
+      triggerCsvDownload(csv, `${filename}.csv`);
+      showToast(`Downloaded ${filename}.csv`);
+    } else {
+      showToast(`Generated ${titleMap[tableKey]} PDF (${range}: ${state.exportFrom} → ${state.exportTo})`);
+    }
+  }
+
+  function triggerCsvDownload(csvText, filename) {
+    const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  }
+
+  function buildScaledAreaChart({ values, labels, ticks, maxScale, strokeColor, fillColor, legendLabel }) {
+    const svgW = 310, svgH = 144, padL = 38, padR = 12, padT = 12, padB = 26;
+    const plotW = svgW - padL - padR, plotH = svgH - padT - padB;
+    const gridLines = ticks.map((tLabel, idx) => {
+      const y = padT + (idx / (ticks.length - 1)) * plotH;
+      return `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${svgW - padR}" y2="${y.toFixed(1)}" stroke="#E5E7EB" stroke-width="1" stroke-dasharray="3 3" />
+        <text x="${padL - 5}" y="${(y + 3).toFixed(1)}" text-anchor="end" font-size="9" font-weight="600" fill="#636E66">${tLabel}</text>`;
+    }).join('');
+    const coords = values.map((v, i) => {
+      const x = values.length === 1 ? padL + plotW / 2 : padL + (i / (values.length - 1)) * plotW;
+      const y = padT + plotH - (Math.min(maxScale, Math.max(0, v)) / maxScale) * plotH;
+      return { x, y };
+    });
+    const linePts = coords.map(c => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ');
+    const areaPts = `${padL},${padT + plotH} ${linePts} ${coords[coords.length - 1].x.toFixed(1)},${padT + plotH}`;
+    const dots = coords.map(c => `<circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="3" fill="${strokeColor}" stroke="#fff" stroke-width="1.2" />`).join('');
+    const xLabels = labels.map((lbl, i) => {
+      const x = labels.length === 1 ? padL + plotW / 2 : padL + (i / (labels.length - 1)) * plotW;
+      return `<text x="${x.toFixed(1)}" y="${svgH - 7}" text-anchor="middle" font-size="9" font-weight="600" fill="#636E66">${lbl}</text>`;
+    }).join('');
+    return `
+      <div class="bg-white rounded-xl p-2 border" style="border-color:#E5DFC8;">
+        <svg viewBox="0 0 ${svgW} ${svgH}" class="w-full h-36">
+          ${gridLines}
+          <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#CBD5E1" stroke-width="1" />
+          <line x1="${padL}" y1="${padT + plotH}" x2="${svgW - padR}" y2="${padT + plotH}" stroke="#CBD5E1" stroke-width="1" />
+          <polygon points="${areaPts}" fill="${fillColor}" />
+          <polyline fill="none" stroke="${strokeColor}" stroke-width="2.4" stroke-linejoin="round" points="${linePts}" />
+          ${dots}
+          ${xLabels}
+        </svg>
+        <div class="flex items-center justify-center gap-1.5 text-[10px] font-semibold mt-0.5" style="color:${strokeColor};">
+          <span class="w-2.5 h-2.5 rounded-sm inline-block" style="background:${strokeColor};"></span>
+          <span>${legendLabel}</span>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderSegmentedRange(cardKey) {
+    const current = state.analyticsRange[cardKey];
+    return `
+      <div class="grid grid-cols-4 gap-1 p-1 rounded-xl" style="background:#EFE9D2;">
+        ${['Daily', 'Weekly', 'Monthly', 'Yearly'].map(r => `
+          <button onclick="setAnalyticsRange('${cardKey}', '${r}')"
+            class="py-1.5 rounded-lg text-[11px] font-bold transition"
+            style="${current === r ? 'background:#0B7A4B; color:#fff;' : 'color:#525D55;'}">${r}</button>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  // --- RENDER ---
+  function renderSimulatorControls() {
+    document.getElementById('scenarioButtons').innerHTML = Object.values(SCENARIOS).map(sc => {
+      const active = state.scenario === sc.id;
+      return `
+        <button onclick="setScenario('${sc.id}')"
+          class="text-left px-3 py-2 rounded-xl border text-xs transition ${
+            active
+              ? 'border-[var(--primary)] bg-[var(--primary)] text-[var(--primary-foreground)]'
+              : 'border-[var(--border)] bg-[var(--background)] hover:border-[var(--primary)]'
+          }">
+          <div class="font-bold">${sc.label}</div>
+          <div class="text-[11px] ${active ? 'opacity-90' : 'text-[var(--muted-foreground)]'}">${sc.sub}</div>
+        </button>
+      `;
+    }).join('');
+
+    const invBtn = document.getElementById('simInverterBtn');
+    if (isBatteryCutoff()) {
+      invBtn.textContent = 'LOCKED (20% Cutoff)';
+      invBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-red-600 text-white';
+    } else if (state.inverterOn) {
+      invBtn.textContent = 'ON (8W Exempt)';
+      invBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-[var(--success)] text-white';
+    } else {
+      invBtn.textContent = 'OFF (0W)';
+      invBtn.className = 'px-3 py-1.5 rounded-xl text-xs font-bold border border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)]';
+    }
+
+    const sc = getScenario();
+    document.getElementById('simLimitLabel').textContent = !sc.online
+      ? 'Device Offline — telemetry paused'
+      : isBatteryCutoff()
+        ? '20% Reserve Reached — Load Locked!'
+        : `Safe Max: ${getEffectiveSystemMaxW()}W • Headroom: ${getRemainingHeadroomW()}W`;
+    document.getElementById('simInverterWatts').textContent = sc.online ? `${getInverterIdleWatts()} W` : '—';
+    document.getElementById('simApplianceWatts').textContent = sc.online ? `${getTrackedApplianceWatts() + getPendingApplianceWatts() + getForcedWatts()} W` : '—';
+    document.getElementById('simTotalWatts').textContent = sc.online ? `${getTotalLoadWatts()} W` : '—';
+  }
+
+  function renderHeaderAndBanners() {
+    const sc = getScenario();
+    // Blinking Online pill when online!
+    document.getElementById('appStatusPill').innerHTML = sc.online
+      ? `<span class="w-2.5 h-2.5 rounded-full blink-dot" style="background:#16A34A;"></span><span>Online</span>`
+      : `<span class="w-2.5 h-2.5 rounded-full" style="background:#DC2626;"></span><span>Offline</span>`;
+
+    const count = state.pendingDetections.length + (state.forcedOverload ? 1 : 0) + (isBatteryCutoff() || isBatteryWarning() ? 1 : 0);
+    const badge = document.getElementById('notifBadge');
+    if (count > 0) { badge.textContent = count; badge.classList.remove('hidden'); }
+    else badge.classList.add('hidden');
+
+    const olBanner = document.getElementById('overloadBanner');
+    if (state.forcedOverload && !state.overloadModalOpen) {
+      document.getElementById('overloadBannerTitle').textContent = `🚨 UNPLUG ${state.forcedOverload.name.toUpperCase()} (${state.forcedOverload.watts} W)!`;
+      document.getElementById('overloadBannerSub').textContent = `Overload active (${getTotalLoadWatts()} W) — tap for action`;
+      olBanner.classList.remove('hidden');
+    } else olBanner.classList.add('hidden');
+
+    const banner = document.getElementById('pendingQueueBanner');
+    if (state.pendingDetections.length > 0 && !state.modalOpen) {
+      const first = state.pendingDetections[0];
+      document.getElementById('pendingBannerTitle').textContent = `${state.pendingDetections.length} Mandatory Entry (+${first.deltaWatts} W)`;
+      document.getElementById('pendingBannerSub').textContent =
+        state.minimizeCountdown > 0 ? `Popup returns automatically in ${state.minimizeCountdown}s — tap now` : `Tap to name plugged-in appliance`;
+      banner.classList.remove('hidden');
+    } else banner.classList.add('hidden');
+
+    const navCount = document.getElementById('navElectronicsCount');
+    if (state.trackedLoads.length > 0) { navCount.textContent = state.trackedLoads.length; navCount.classList.remove('hidden'); }
+    else navCount.classList.add('hidden');
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      const active = btn.getAttribute('data-tab') === state.activeTab;
+      btn.style.opacity = active ? '1' : '0.68';
+      btn.style.fontWeight = active ? '700' : '500';
+    });
+  }
+
+  function renderDashboardTab() {
+    const sc = getScenario();
+    const online = sc.online;
+    const cutoff = isBatteryCutoff();
+    const warn = isBatteryWarning();
+    const solarW = getSolarWatts();
+    const batA = getBatteryCurrent();
+    const totalLoadW = getTotalLoadWatts();
+    const loadV = getLoadVoltage();
+    const loadA = getLoadCurrent();
+    const loadReleasedWh = getLoadReleasedWh();
+    const inverterW = getInverterIdleWatts();
+    const applianceW = getTrackedApplianceWatts() + getPendingApplianceWatts() + getForcedWatts();
+
+    const netDrain = Math.max(0, totalLoadW - solarW);
+    const estHoursLeft = !online ? '—' : cutoff ? 'Locked (Charge)' : totalLoadW === 0 ? 'No load' : netDrain === 0 ? 'Charging!' : `${formatHours(sc.usableWh / netDrain)} left`;
+    const batColor = !online ? '#9CA3AF' : cutoff ? '#DC2626' : warn ? '#D97706' : '#0B7A4B';
+    const batLabel = !online ? 'Offline' : cutoff ? 'Charge Needed' : batA > 0.05 ? 'Charging' : batA < -0.05 ? 'Discharging' : 'Standby';
+    const safeBudget = getSafeWattBudget();
+    const sysMaxW = getEffectiveSystemMaxW();
+
+    const hl = state.highlightedCard;
+    const hlRing = 'box-shadow: 0 0 0 3px #E5B80B, 0 8px 20px rgba(11, 122, 75, 0.18);';
+
+    return `
+      <!-- COMPACT ONLINE / OFFLINE STRIP (No description) -->
+      <div class="rounded-xl px-3 py-1.5 border flex items-center justify-between text-[11px]"
+        style="${online ? 'background:#E6F4EA; border-color:#0B7A4B; color:#14532D;' : 'background:#F3EFE0; border-color:#9A7B2C; color:#5C430D;'}">
+        <span class="font-bold">${online ? '🟢 System Online — Live Telemetry' : '🔴 Device Offline — Paused'}</span>
+        <span class="text-[10px] font-semibold opacity-90">${online ? '2× Zenova 60Ah' : sc.lastSeen}</span>
+      </div>
+
+      <!-- 20% CUTOFF OR 30-40% EARLY WARNING BANNER -->
+      ${cutoff ? `
+        <div class="rounded-2xl p-3 border-2 text-xs pulse-soft" style="background:#FEE2E2; border-color:#DC2626; color:#7F1D1D;">
+          <div class="font-extrabold">🛑 BATTERY AT 20% RESERVE — CANNOT BE USED!</div>
+          <p class="text-[11px] mt-0.5">Remaining <strong>151.2 Wh</strong> is locked to protect your Zenova lithium bank. Please recharge via Solar PV before using appliances.</p>
+        </div>
+      ` : warn ? `
+        <div class="rounded-2xl p-3 border-2 text-xs" style="background:#FEF3C7; border-color:#D97706; color:#92400E;">
+          <div class="font-extrabold">⚠️ LOW BATTERY WARNING (${sc.batteryPct}% SoC)</div>
+          <p class="text-[11px] mt-0.5">Approaching the 20% cutoff! Charge soon and avoid appliances over 150 W.</p>
+        </div>
+      ` : ''}
+
+      <!-- LIVE SYSTEM FLOW (Click each node to highlight its card below) -->
+      <div class="rounded-2xl p-3 border-2 bg-white shadow-sm" style="border-color:#0B7A4B;">
+        <div class="flex items-center justify-between text-[11px] font-bold mb-2" style="color:#0B7A4B;">
+          <span>⚡ Live System Flow <span class="font-normal text-[10px]" style="color:#636E66;">(tap to highlight)</span></span>
+          <span class="px-2 py-0.5 rounded-full text-[10px]" style="background:${cutoff ? '#FEE2E2' : '#E6F4EA'}; color:${cutoff ? '#991B1B' : '#0B7A4B'};">
+            ${!online ? 'Offline' : cutoff ? '20% Cutoff Locked' : state.inverterOn ? '1500W Inverter ON' : 'Inverter OFF'}
+          </span>
+        </div>
+        <div class="flex items-center justify-between gap-1 text-center">
+          <button type="button" onclick="highlightFlowCard('pv')" class="flex-1 rounded-xl p-2 transition cursor-pointer"
+            style="background:#FEF9C3; ${hl === 'pv' ? 'outline:2px solid #D97706; transform:scale(1.03);' : ''}">
+            <div class="text-lg leading-none">☀️</div>
+            <div class="text-[10px] font-bold mt-1" style="color:#854D0E;">PV Input</div>
+            <div class="text-xs font-extrabold tabular-nums">${online ? solarW.toFixed(0) + ' W' : '—'}</div>
+          </button>
+          <svg width="26" height="16" viewBox="0 0 26 16" class="shrink-0">
+            <line x1="2" y1="8" x2="20" y2="8" stroke="${online && solarW > 0 ? '#0B7A4B' : '#CBD5E1'}" stroke-width="2.5" class="${online && solarW > 0 ? 'flow-line' : ''}"/>
+            <polygon points="18,4 25,8 18,12" fill="${online && solarW > 0 ? '#0B7A4B' : '#CBD5E1'}"/>
+          </svg>
+          <button type="button" onclick="highlightFlowCard('battery')" class="flex-1 rounded-xl p-2 transition cursor-pointer"
+            style="background:${cutoff ? '#FEE2E2' : '#DCFCE7'}; ${hl === 'battery' ? 'outline:2px solid #0B7A4B; transform:scale(1.03);' : ''}">
+            <div class="text-lg leading-none">🔋</div>
+            <div class="text-[10px] font-bold mt-1" style="color:${cutoff ? '#991B1B' : '#166534'};">SoC</div>
+            <div class="text-xs font-extrabold tabular-nums">${online ? sc.batteryPct + '%' : '—'}</div>
+          </button>
+          <svg width="26" height="16" viewBox="0 0 26 16" class="shrink-0">
+            <line x1="2" y1="8" x2="20" y2="8" stroke="${online && totalLoadW > 0 ? '#D97706' : '#CBD5E1'}" stroke-width="2.5" class="${online && totalLoadW > 0 ? 'flow-line' : ''}"/>
+            <polygon points="18,4 25,8 18,12" fill="${online && totalLoadW > 0 ? '#D97706' : '#CBD5E1'}"/>
+          </svg>
+          <button type="button" onclick="highlightFlowCard('load')" class="flex-1 rounded-xl p-2 transition cursor-pointer"
+            style="background:#FFEDD5; ${hl === 'load' ? 'outline:2px solid #EA580C; transform:scale(1.03);' : ''}">
+            <div class="text-lg leading-none">🔌</div>
+            <div class="text-[10px] font-bold mt-1" style="color:#9A3412;">Load</div>
+            <div class="text-xs font-extrabold tabular-nums">${online ? totalLoadW + ' W' : '—'}</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 1. PV INPUT (Spinning Sun Icon + DS18B20 Temp) -->
+      <div id="pvCard" class="rounded-2xl p-3.5 border-2 bg-white shadow-sm space-y-2.5 transition-all duration-300"
+        style="border-color:${hl === 'pv' ? '#D97706' : '#0B7A4B'}; ${hl === 'pv' ? hlRing : ''}">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:#FEF3C7;">
+              <svg class="w-6 h-6 ${online && solarW > 0 ? 'spin-slow' : ''}" viewBox="0 0 24 24" fill="none" stroke="#D97706" stroke-width="2">
+                <circle cx="12" cy="12" r="4" fill="#FBBF24"/>
+                <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-extrabold" style="color:#0B7A4B;">PV Input (Solar) ${hl === 'pv' ? '<span class="ml-1 px-1.5 py-0.5 rounded text-[9px] bg-amber-100 text-amber-800">Highlighted</span>' : ''}</div>
+              <div class="text-lg font-extrabold leading-tight tabular-nums">${online ? solarW.toFixed(1) + ' W' : '—'} <span class="text-xs font-semibold" style="color:#636E66;">live rate</span></div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold" style="background:${online ? '#FEF3C7' : '#E5E7EB'}; color:${online ? '#92400E' : '#4B5563'};">${sc.solarStatus}</span>
+        </div>
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t text-center" style="border-color:#EFE9D2;">
+          <div><div class="text-[10px]" style="color:#636E66;">PV Voltage</div><div class="text-xs font-extrabold tabular-nums">${online ? sc.solarV.toFixed(1) + ' V' : '—'}</div></div>
+          <div><div class="text-[10px]" style="color:#636E66;">PV Current</div><div class="text-xs font-extrabold tabular-nums">${online ? sc.solarA.toFixed(2) + ' A' : '—'}</div></div>
+          <div><div class="text-[10px]" style="color:#636E66;">${online ? 'Solar Yield' : 'Last Yield'}</div><div class="text-xs font-extrabold tabular-nums" style="color:#0B7A4B;">${sc.solarCollectedWh.toFixed(1)} Wh</div></div>
+        </div>
+        <div class="rounded-xl px-3 py-1.5 text-[11px] flex items-center justify-between" style="background:#FFFBEB; border:1px solid #FDE68A;">
+          <span class="font-semibold" style="color:#92400E;">🌡️ Panel Temp (DS18B20)</span>
+          <span class="font-extrabold tabular-nums" style="color:#78350F;">${online ? `${sc.panelTempC.toFixed(1)} °C ${sc.panelTempC >= 50 ? '(Warm)' : '(Optimal)'}` : '—'}</span>
+        </div>
+      </div>
+
+      <!-- 2. BATTERY BANK (Animated Battery Icon + 60Ah Parallel + DHT22) -->
+      <div id="batteryCard" class="rounded-2xl p-3.5 border-2 bg-white shadow-sm space-y-2.5 transition-all duration-300"
+        style="border-color:${cutoff ? '#DC2626' : hl === 'battery' ? '#0B7A4B' : '#0B7A4B'}; ${hl === 'battery' ? hlRing : ''}">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:${cutoff ? '#FEE2E2' : '#DCFCE7'};">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="${batColor}" stroke-width="2">
+                <rect x="2" y="7" width="18" height="10" rx="2"/>
+                <path d="M22 11v2" stroke-linecap="round"/>
+                <rect class="${online && (batA !== 0 || cutoff) ? 'bat-pulse' : ''}" x="4" y="9" width="${online ? Math.max(1, Math.round(sc.batteryPct / 100 * 14)) : 0}" height="6" rx="1" fill="${batColor}" stroke="none"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-extrabold" style="color:${cutoff ? '#DC2626' : '#0B7A4B'};">Battery Bank (2×30Ah = 60Ah) ${hl === 'battery' ? '<span class="ml-1 px-1.5 py-0.5 rounded text-[9px] bg-green-100 text-green-800">Highlighted</span>' : ''}</div>
+              <div class="text-lg font-extrabold leading-tight tabular-nums">${online ? sc.batteryPct + '%' : '—'} <span class="text-xs font-semibold" style="color:#636E66;">${online ? '• ' + sc.usableWh.toFixed(0) + ' Wh usable' : '• Offline'}</span></div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-bold" style="background:${cutoff ? '#FEE2E2' : online ? '#DCFCE7' : '#E5E7EB'}; color:${cutoff ? '#991B1B' : online ? '#166534' : '#4B5563'};">${batLabel}</span>
+        </div>
+
+        <div class="w-full h-2.5 rounded-full overflow-hidden relative" style="background:#E5DFC8;">
+          <div class="h-full rounded-full transition-all duration-500" style="width:${online ? sc.batteryPct : 0}%; background:${batColor};"></div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-1 text-center">
+          <div><div class="text-[10px]" style="color:#636E66;">Voltage</div><div class="text-xs font-extrabold tabular-nums">${online ? sc.batteryV.toFixed(1) + ' V' : '—'}</div></div>
+          <div><div class="text-[10px]" style="color:#636E66;">Current</div><div class="text-xs font-extrabold tabular-nums" style="color:${!online ? '#636E66' : batA >= 0 ? '#0B7A4B' : '#D97706'};">${online ? (batA >= 0 ? '+' : '') + batA.toFixed(2) + ' A' : '—'}</div></div>
+          <div><div class="text-[10px]" style="color:#636E66;">20% Cutoff</div><div class="text-xs font-extrabold tabular-nums">${PROTECTED_RESERVE_WH} Wh</div></div>
+        </div>
+
+        <div class="rounded-xl px-3 py-1.5 text-[11px] flex items-center justify-between" style="background:#F0FDF4; border:1px solid #BBF7D0;">
+          <span class="font-semibold" style="color:#166534;">🌡️ Inside Box (DHT22)</span>
+          <span class="font-extrabold tabular-nums" style="color:#14532D;">${online ? `${sc.boxTempC.toFixed(1)} °C • ${sc.boxHumidity}% RH` : '—'}</span>
+        </div>
+      </div>
+
+      <!-- 3. AC LOAD OUTPUT (Animated Lightning Bolt Icon) -->
+      <div id="loadCard" class="rounded-2xl p-3.5 border-2 bg-white shadow-sm space-y-2.5 transition-all duration-300"
+        style="border-color:${hl === 'load' ? '#EA580C' : '#0B7A4B'}; ${hl === 'load' ? hlRing : ''}">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:#FFEDD5;">
+              <svg class="w-6 h-6 ${online && totalLoadW > 0 ? 'bolt-anim' : ''}" viewBox="0 0 24 24" fill="${online && totalLoadW > 0 ? '#FDBA74' : 'none'}" stroke="#EA580C" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="text-xs font-extrabold" style="color:#0B7A4B;">AC Load Output ${hl === 'load' ? '<span class="ml-1 px-1.5 py-0.5 rounded text-[9px] bg-orange-100 text-orange-800">Highlighted</span>' : ''}</div>
+              <div class="text-lg font-extrabold leading-tight tabular-nums">${online ? totalLoadW + ' W' : '—'} <span class="text-xs font-semibold" style="color:#636E66;">• ${estHoursLeft}</span></div>
+            </div>
+          </div>
+          <span class="px-2.5 py-1 rounded-full text-[10px] font-bold" style="background:#FAF8F0; border:1px solid #D5CCA8; color:#525D55;">
+            Outlet Sensor
+          </span>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 pt-2 border-t text-center" style="border-color:#EFE9D2;">
+          <div><div class="text-[10px]" style="color:#636E66;">AC Voltage</div><div class="text-xs font-extrabold tabular-nums">${online ? loadV + ' V' : '—'}</div></div>
+          <div><div class="text-[10px]" style="color:#636E66;">Load Current</div><div class="text-xs font-extrabold tabular-nums">${online ? loadA.toFixed(2) + ' A' : '—'}</div></div>
+          <div><div class="text-[10px]" style="color:#636E66;">${online ? 'Consumed' : 'Last Used'}</div><div class="text-xs font-extrabold tabular-nums">${loadReleasedWh.toFixed(1)} Wh</div></div>
+        </div>
+
+        <div class="rounded-xl px-3 py-2 text-[11px] flex items-center justify-between" style="background:#FAF8F0; border:1px solid #E5DFC8;">
+          <span>Inverter: <strong>${online ? inverterW + 'W' : '—'}</strong> (Exempt ≤8W) • Devices: <strong>${online ? applianceW + 'W' : '—'}</strong></span>
+          <button onclick="switchTab('electronics')" class="font-bold underline shrink-0" style="color:#0B7A4B;">View (${state.trackedLoads.length})</button>
+        </div>
+      </div>
+
+      <!-- STRICT POWER HEADROOM BANNER -->
+      <div onclick="switchTab('electronics')" class="rounded-2xl p-3.5 border-2 cursor-pointer flex items-center justify-between gap-2.5" style="background:#E6F4EA; border-color:#0B7A4B;">
+        <div class="min-w-0">
+          <div class="text-[11px] font-extrabold" style="color:#0B7A4B;">💡 STRICT POWER HEADROOM</div>
+          <div class="text-xs font-extrabold mt-0.5">
+            ${!online ? 'Device offline' : cutoff ? '0 W available — Recharge battery first!' : `Max safe add: ${getRemainingHeadroomW()} W (Advisory: ≤${safeBudget} W)`}
+          </div>
+          <div class="text-[11px] truncate" style="color:#375A44;">${sc.weatherSummary}</div>
+        </div>
+        <span class="px-3 py-1.5 rounded-xl text-[11px] font-bold text-white shrink-0" style="background:#0B7A4B;">Guide →</span>
+      </div>
+
+      <!-- WEATHER MONITORING DIRECTLY BELOW STRICT POWER HEADROOM -->
+      <div class="rounded-2xl overflow-hidden border-2" style="background:#FAF8F0; border-color:#0B7A4B;">
+        <div class="px-3.5 py-2 text-white text-xs font-bold flex items-center justify-between" style="background:#0B7A4B;">
+          <span>🌦️ Weather Monitoring</span>
+          <span class="text-[10px] opacity-90">Bukidnon</span>
+        </div>
+        <div class="p-3 space-y-2">
+          ${sc.forecast.map(w => `
+            <div class="rounded-xl px-3 py-2 border flex items-center justify-between text-xs bg-white" style="border-color:#0B7A4B;">
+              <div><div class="font-bold">${w.day}</div><div class="text-[10px]" style="color:#636E66;">${w.date}</div></div>
+              <div class="text-center"><div class="font-extrabold">${w.temp}</div><div class="text-[10px]" style="color:#636E66;">${w.desc}</div></div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold text-white" style="background:${w.color};">${w.badge}</span>
+            </div>
+          `).join('')}
+          <div class="text-[10px]" style="color:#636E66;">📍 Mambatangan, Manolo Fortich, Bukidnon</div>
+          <div class="text-xs font-bold" style="color:#0B7A4B;">${sc.weatherAdvice}</div>
+        </div>
+      </div>
+
+      <!-- Recent Activity -->
+      <div id="recentActivityCard" class="space-y-1.5">
+        <div class="text-xs font-extrabold px-0.5">Recent Activity</div>
+        ${state.activities.slice(0, 3).map(act => `
+          <div class="rounded-xl p-2.5 border bg-white flex items-start gap-2.5" style="border-color:#0B7A4B;">
+            <span class="text-sm shrink-0">${act.type === 'alert' ? '🔔' : act.type === 'plug' ? '🔌' : 'ℹ️'}</span>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold">${act.title} <span class="font-normal text-[10px]" style="color:#859188;">• ${act.time}</span></div>
+              <div class="text-[11px]" style="color:#525D55;">${act.detail}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderElectronicsTab() {
+    const sc = getScenario();
+    const online = sc.online;
+    const cutoff = isBatteryCutoff();
+    const solarW = getSolarWatts();
+    const totalLoadW = getTotalLoadWatts();
+    const netDrain = Math.max(1, totalLoadW - solarW);
+    const sharedHours = (online && !cutoff && totalLoadW > 0) ? formatHours(sc.usableWh / netDrain) : '—';
+    const safeBudget = getSafeWattBudget();
+    const maxCapW = getEffectiveSystemMaxW();
+    const headroomW = getRemainingHeadroomW();
+    const safePicks = CATALOG_APPLIANCES.filter(a => evaluateApplianceSafety(a.watts, true).level === 'Safe').slice(0, 3);
+
+    const filteredCatalog = CATALOG_APPLIANCES.filter(item => {
+      const ev = evaluateApplianceSafety(item.watts, true);
+      return state.filterStatus === 'All' || ev.level === state.filterStatus;
+    });
+
+    return `
+      <!-- 1. RECOMMENDATION -->
+      <div class="rounded-2xl p-3.5 text-white shadow-sm space-y-2" style="background:${cutoff ? 'linear-gradient(135deg, #991B1B 0%, #DC2626 100%)' : 'linear-gradient(135deg, #0B7A4B 0%, #0E935A 100%)'};">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-extrabold uppercase tracking-wide">★ What Can I Run Now?</span>
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold" style="background:#FAF8F0; color:${cutoff ? '#991B1B' : '#0B7A4B'};">
+            ${!online ? 'Offline' : cutoff ? '20% Cutoff' : `Cap: ${maxCapW} W`}
+          </span>
+        </div>
+        <p class="text-xs opacity-95 leading-relaxed">
+          ${!online ? sc.weatherAdvice : cutoff ? 'Battery hit 20% protected reserve (151.2 Wh). Recharge before running any appliances!' : `${sc.weatherAdvice} Remaining capacity: <strong>${headroomW} W</strong> (Advisory: ≤ ${safeBudget} W).`}
+        </p>
+        ${online && !cutoff && safePicks.length > 0 ? `
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            ${safePicks.map(p => `<span class="px-2.5 py-1 rounded-full text-[11px] font-bold" style="background:#FAF8F0; color:#0B7A4B;">✅ ${p.name} (${p.watts}W)</span>`).join('')}
+          </div>
+        ` : ''}
+      </div>
+
+      <!-- 2. CURRENTLY PLUGGED IN (Sensor-Only — Cannot be added manually!) -->
+      <div class="rounded-2xl p-3.5 border-2 bg-white space-y-2.5" style="border-color:#0B7A4B;">
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="text-xs font-extrabold">🔌 Currently Plugged In (${state.trackedLoads.length})</div>
+            <div class="text-[11px]" style="color:#636E66;">
+              ${online && !cutoff && totalLoadW > 0 ? `Remaining Runtime Together: <strong style="color:#0B7A4B;">${sharedHours}</strong>` : 'Auto-tracked only when outlet detects > 8W'}
+            </div>
+          </div>
+          <span class="px-2 py-0.5 rounded-full text-[10px] font-bold" style="background:#E6F4EA; color:#0B7A4B;">Outlet Auto-Detect</span>
+        </div>
+
+        ${state.trackedLoads.length === 0 ? `
+          <div class="rounded-xl p-3 text-center text-xs" style="background:#FAF8F0; color:#636E66;">
+            ${!online ? 'Device is offline.' : cutoff ? 'Locked at 20% SoC — recharge required.' : 'Nothing detected on the outlet yet. Appliances only appear here when physically plugged in (> 8W).'}
+          </div>
+        ` : state.trackedLoads.map(item => {
+          const ev = evaluateApplianceSafety(item.watts, false);
+          const soloHours = online ? formatHours(sc.usableWh / item.watts) : '—';
+          return `
+            <div class="rounded-xl p-2.5 border flex items-center gap-2.5" style="background:#FAF8F0; border-color:#D5CCA8;">
+              <img src="${item.photo}" alt="${item.name}" class="w-12 h-12 rounded-xl object-cover shrink-0 border" style="border-color:#D5CCA8;" />
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-extrabold truncate">${item.name}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="background:${ev.badgeBg}; color:${ev.badgeText};">${ev.shortLabel}</span>
+                </div>
+                <div class="text-[11px] font-semibold mt-0.5" style="color:#0B7A4B;">${item.watts} W • ⏱️ ${sharedHours} left together</div>
+                <div class="text-[10px]" style="color:#636E66;">(or ${soloHours} alone) • ${item.area}</div>
+              </div>
+              <button onclick="unplugAppliance('${item.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold border bg-white shrink-0" style="border-color:#E5484D; color:#E5484D;">Unplug</button>
+            </div>
+          `;
+        }).join('')}
+      </div>
+
+      <!-- 3. READ-ONLY APPLIANCE POWER GUIDE -->
+      <div class="space-y-2">
+        <div class="text-xs font-extrabold px-0.5">Appliance Advisability Guide (Reference Only)</div>
+        <div class="flex gap-1.5 flex-wrap">
+          ${['All', 'Safe', 'Caution', 'Blocked'].map(f => `
+            <button onclick="state.filterStatus='${f}'; renderAll();"
+              class="px-3 py-1 rounded-full text-[11px] font-bold border"
+              style="${state.filterStatus === f ? 'background:#0B7A4B; color:#fff; border-color:#0B7A4B;' : 'background:#fff; color:#1B241E; border-color:#0B7A4B;'}">
+              ${f === 'Safe' ? '✅ Safe' : f === 'Caution' ? '⚠️ Caution' : f === 'Blocked' ? '🚫 Blocked' : 'All'}
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="space-y-2">
+          ${filteredCatalog.map(item => {
+            const ev = evaluateApplianceSafety(item.watts, true);
+            const estIfAdded = online && !ev.blocked ? formatHours(sc.usableWh / (totalLoadW + item.watts)) : '—';
+            return `
+              <div class="rounded-2xl p-2.5 border-2 bg-white flex items-center gap-2.5" style="border-color:${ev.blocked ? '#DC2626' : '#0B7A4B'}; opacity:${ev.blocked ? '0.82' : '1'};">
+                <img src="${item.photo}" alt="${item.name}" class="w-11 h-11 rounded-xl object-cover shrink-0" />
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center justify-between gap-1">
+                    <span class="text-xs font-bold truncate">${item.name}</span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0" style="background:${ev.badgeBg}; color:${ev.badgeText};">${ev.shortLabel}</span>
+                  </div>
+                  <div class="text-[11px]" style="color:#525D55;">
+                    <strong>${item.watts} W</strong> • ${ev.reason} ${!ev.blocked ? `• ~${estIfAdded}` : ''}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }
+
+  function renderAnalyticsTab() {
+    const sc = getScenario();
+
+    const sRange = state.analyticsRange.solar;
+    const sBase = ANALYTICS_DATA.solar[sRange];
+    const sValues = sRange === 'Daily'
+      ? [10, Math.round(getSolarWatts() * 0.6), Math.round(getSolarWatts()), Math.round(getSolarWatts() * 0.7), 12]
+      : sBase.values;
+    const sCollectedDisplay = sRange === 'Daily'
+      ? `${sc.solarCollectedWh.toFixed(1)} Wh`
+      : `${sValues.reduce((a, b) => a + b, 0).toFixed(1)} ${sBase.unit}`;
+
+    const lRange = state.analyticsRange.load;
+    const lBase = ANALYTICS_DATA.load[lRange];
+    const liveW = getTotalLoadWatts();
+    const lValues = lRange === 'Daily'
+      ? [8, 22, Math.max(8, liveW), Math.max(8, liveW), 18]
+      : lBase.values;
+    const lConsumedDisplay = lRange === 'Daily'
+      ? `${getLoadReleasedWh().toFixed(1)} Wh`
+      : `${lValues.reduce((a, b) => a + b, 0).toFixed(1)} ${lBase.unit}`;
+    const lPeakDisplay = lRange === 'Daily' ? `${Math.max(65, liveW)} W` : lBase.peak;
+
+    const bRange = state.analyticsRange.battery;
+    const bData = ANALYTICS_DATA.battery[bRange];
+    const circ = 2 * Math.PI * 36;
+    const segChg = (bData.chg / 100) * circ;
+    const segDis = (bData.dis / 100) * circ;
+    const segCyc = (bData.cyc / 100) * circ;
+    const rotDis = -90 + (bData.chg / 100) * 360;
+    const rotCyc = rotDis + (bData.dis / 100) * 360;
+
+    return `
+      <div class="px-0.5">
+        <h2 class="text-base font-extrabold">Analytics &amp; Trends</h2>
+        <p class="text-[11px]" style="color:#636E66;">Export an overall report or individual table CSV / PDF</p>
+      </div>
+
+      <!-- REPORT DATE RANGE + OVERALL EXPORT CSV & PDF TOGETHER -->
+      <div class="rounded-2xl p-3 border-2 bg-white space-y-2.5 text-xs" style="border-color:#0B7A4B;">
+        <div class="font-extrabold text-[11px]" style="color:#0B7A4B;">📅 Overall Report Date Range</div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold mb-0.5" style="color:#525D55;">From Date</label>
+            <input type="date" value="${state.exportFrom}" onchange="state.exportFrom=this.value"
+              class="w-full px-2 py-1.5 rounded-xl border bg-[#FAF8F0] text-[11px] font-semibold" style="border-color:#0B7A4B;" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold mb-0.5" style="color:#525D55;">To Date</label>
+            <input type="date" value="${state.exportTo}" onchange="state.exportTo=this.value"
+              class="w-full px-2 py-1.5 rounded-xl border bg-[#FAF8F0] text-[11px] font-semibold" style="border-color:#0B7A4B;" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-0.5">
+          <button onclick="exportTableReport('all', 'CSV')" class="py-2 rounded-xl text-[11px] font-bold text-white" style="background:#0B7A4B;">⬇ Export All (CSV)</button>
+          <button onclick="exportTableReport('all', 'PDF')" class="py-2 rounded-xl text-[11px] font-bold text-white" style="background:#14532D;">🖨️ Print All (PDF)</button>
+        </div>
+      </div>
+
+      <!-- 1. SOLAR YIELD TABLE -->
+      <div class="rounded-2xl overflow-hidden border-2" style="background:#FAF8F0; border-color:#0B7A4B;">
+        <div class="px-3.5 py-2 text-white text-xs font-bold flex items-center justify-between" style="background:#0B7A4B;">
+          <span>☀️ Solar Yield (PV Energy)</span>
+          <span class="text-[10px] opacity-90">${sRange}</span>
+        </div>
+        <div class="p-3 space-y-2.5">
+          ${renderSegmentedRange('solar')}
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div><div class="text-[10px]" style="color:#636E66;">Solar Yield</div><div class="font-extrabold tabular-nums">${sCollectedDisplay}</div></div>
+            <div><div class="text-[10px]" style="color:#636E66;">Peak PV</div><div class="font-extrabold tabular-nums">${sRange === 'Daily' ? getSolarWatts().toFixed(0) + ' W' : sBase.peak}</div></div>
+            <div><div class="text-[10px]" style="color:#636E66;">Peak Sun</div><div class="font-extrabold tabular-nums">${sBase.sunH}</div></div>
+          </div>
+          ${buildScaledAreaChart({
+            values: sValues, labels: sBase.labels, ticks: sBase.ticks, maxScale: sBase.maxScale,
+            strokeColor: '#0B7A4B', fillColor: 'rgba(11, 122, 75, 0.14)',
+            legendLabel: `Solar PV Output (${sRange} • ${sBase.unit})`
+          })}
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button onclick="exportTableReport('solar', 'CSV')" class="py-2 rounded-xl text-[11px] font-bold text-white" style="background:#0B7A4B;">⬇ Export CSV</button>
+            <button onclick="exportTableReport('solar', 'PDF')" class="py-2 rounded-xl text-[11px] font-bold border bg-white" style="border-color:#0B7A4B; color:#0B7A4B;">📄 Export PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. LOAD CONSUMPTION TABLE -->
+      <div class="rounded-2xl overflow-hidden border-2" style="background:#FAF8F0; border-color:#0B7A4B;">
+        <div class="px-3.5 py-2 text-white text-xs font-bold flex items-center justify-between" style="background:#0B7A4B;">
+          <span>💡 Load Consumption</span>
+          <span class="text-[10px] opacity-90">${lRange}</span>
+        </div>
+        <div class="p-3 space-y-2.5">
+          ${renderSegmentedRange('load')}
+          <div class="grid grid-cols-3 gap-2 text-center text-xs">
+            <div><div class="text-[10px]" style="color:#636E66;">Consumed</div><div class="font-extrabold tabular-nums">${lConsumedDisplay}</div></div>
+            <div><div class="text-[10px]" style="color:#636E66;">Average</div><div class="font-extrabold tabular-nums">${lBase.avg}</div></div>
+            <div><div class="text-[10px]" style="color:#636E66;">Peak Load</div><div class="font-extrabold tabular-nums">${lPeakDisplay}</div></div>
+          </div>
+          ${buildScaledAreaChart({
+            values: lValues, labels: lBase.labels, ticks: lBase.ticks, maxScale: lBase.maxScale,
+            strokeColor: '#EA580C', fillColor: 'rgba(234, 88, 12, 0.14)',
+            legendLabel: `Load Demand (${lRange} • ${lBase.unit})`
+          })}
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button onclick="exportTableReport('load', 'CSV')" class="py-2 rounded-xl text-[11px] font-bold text-white" style="background:#0B7A4B;">⬇ Export CSV</button>
+            <button onclick="exportTableReport('load', 'PDF')" class="py-2 rounded-xl text-[11px] font-bold border bg-white" style="border-color:#0B7A4B; color:#0B7A4B;">📄 Export PDF</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. BATTERY ACTIVITY TABLE -->
+      <div class="rounded-2xl overflow-hidden border-2" style="background:#FAF8F0; border-color:#0B7A4B;">
+        <div class="px-3.5 py-2 text-white text-xs font-bold flex items-center justify-between" style="background:#0B7A4B;">
+          <span>🔋 Battery Activity (SoC States)</span>
+          <span class="text-[10px] opacity-90">${bRange}</span>
+        </div>
+        <div class="p-3 space-y-2.5">
+          ${renderSegmentedRange('battery')}
+          <div class="grid grid-cols-4 gap-1 text-center text-xs">
+            <div><div class="text-[10px]" style="color:#636E66;">Charging</div><div class="font-extrabold">${bData.chg}%</div></div>
+            <div><div class="text-[10px]" style="color:#636E66;">Discharging</div><div class="font-extrabold">${bData.dis}%</div></div>
+            <div><div class="text-[10px]" style="color:#636E66;">Cycle</div><div class="font-extrabold">${bData.cyc}%</div></div>
+            <div><div class="text-[10px]" style="color:#636E66;">Idle</div><div class="font-extrabold">${bData.idle}%</div></div>
+          </div>
+          <div class="bg-white rounded-xl p-3 border flex items-center justify-around" style="border-color:#E5DFC8;">
+            <svg width="96" height="96" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#E5484D" stroke-width="14"/>
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#0B7A4B" stroke-width="14" stroke-dasharray="${segChg.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(-90 50 50)"/>
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#E59400" stroke-width="14" stroke-dasharray="${segDis.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(${rotDis.toFixed(1)} 50 50)"/>
+              <circle cx="50" cy="50" r="36" fill="none" stroke="#EA580C" stroke-width="14" stroke-dasharray="${segCyc.toFixed(1)} ${circ.toFixed(1)}" transform="rotate(${rotCyc.toFixed(1)} 50 50)"/>
+              <text x="50" y="49" text-anchor="middle" font-size="12" font-weight="800" fill="#1B241E">${bData.samples}</text>
+              <text x="50" y="60" text-anchor="middle" font-size="8" fill="#636E66">samples</text>
+            </svg>
+            <div class="text-[11px] space-y-1">
+              <div><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1.5" style="background:#0B7A4B;"></span>Charging (${bData.chg}%)</div>
+              <div><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1.5" style="background:#E59400;"></span>Discharging (${bData.dis}%)</div>
+              <div><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1.5" style="background:#EA580C;"></span>Cycle (${bData.cyc}%)</div>
+              <div><span class="inline-block w-2.5 h-2.5 rounded-sm mr-1.5" style="background:#E5484D;"></span>Idle (${bData.idle}%)</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button onclick="exportTableReport('battery', 'CSV')" class="py-2 rounded-xl text-[11px] font-bold text-white" style="background:#0B7A4B;">⬇ Export CSV</button>
+            <button onclick="exportTableReport('battery', 'PDF')" class="py-2 rounded-xl text-[11px] font-bold border bg-white" style="border-color:#0B7A4B; color:#0B7A4B;">📄 Export PDF</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderMenuTab() {
+    const items = [
+      { icon: '👤', title: 'Account Profile' },
+      { icon: '📶', title: 'Add Device' },
+      { icon: '⚙️', title: 'Preferences' },
+      { icon: '📖', title: 'User Manual' },
+      { icon: '🔌', title: 'Components' },
+      { icon: '📋', title: 'Activity Logs' },
+    ];
+    return `
+      <div class="px-0.5"><h2 class="text-base font-extrabold">Menu</h2></div>
+      <div class="rounded-2xl p-3.5 border-2 bg-white space-y-1" style="border-color:#0B7A4B;">
+        <div class="text-xs font-extrabold" style="color:#0B7A4B;">Zenova 2× 12V 30Ah Parallel Battery Rules</div>
+        <p class="text-[11px]" style="color:#636E66;">
+          • <strong>Total Capacity:</strong> 60 Ah = 756.0 Wh (at 12.6V) or 768.0 Wh (at 12.8V).<br/>
+          • <strong>30–40% SoC:</strong> Early Low-Battery Warning.<br/>
+          • <strong>20% Cutoff (151.2 Wh):</strong> Locked — cannot be used until recharged.
+        </p>
+      </div>
+      <div class="grid grid-cols-2 gap-2.5">
+        ${items.map(it => `
+          <div onclick="showToast('${it.title}')" class="rounded-2xl p-4 border-2 bg-white flex flex-col items-center justify-center text-center gap-1.5 cursor-pointer hover:bg-[#FAF8F0]" style="border-color:#0B7A4B;">
+            <div class="text-2xl">${it.icon}</div>
+            <div class="text-xs font-bold">${it.title}</div>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function renderAll() {
+    renderSimulatorControls();
+    renderHeaderAndBanners();
+    const content = document.getElementById('phoneContent');
+    if (state.activeTab === 'dashboard') content.innerHTML = renderDashboardTab();
+    else if (state.activeTab === 'electronics') content.innerHTML = renderElectronicsTab();
+    else if (state.activeTab === 'analytics') content.innerHTML = renderAnalyticsTab();
+    else content.innerHTML = renderMenuTab();
+  }
+
+  document.getElementById('headerLogoImg').src = LOGO_DATA_URL;
+  renderAll();
+</script>
+</body>
+</html>
