@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { geo } from './geometry';
 import { profile, techGroups } from './data';
+import Helmet from './Helmet';
 
 const B = import.meta.env.BASE_URL;
 const techs = Object.values(techGroups).flat();
@@ -54,6 +55,7 @@ export default function Halo() {
         ))}
         {sparks.map((_, i) => <div className="sp" key={i} ref={(el) => { dots.current[i] = el; }} />)}
         <img className="me" src={`${B}me.webp`} alt={`${profile.name} with open arms`} />
+        <Helmet />
         <svg className="lan" viewBox={`0 0 ${geo.w} ${geo.h}`} aria-hidden="true">
           <path d={`M${geo.neckL[0]} ${geo.neckL[1]} L${geo.badgeTop[0]} ${geo.badgeTop[1]} L${geo.neckR[0]} ${geo.neckR[1]}`} />
         </svg>
